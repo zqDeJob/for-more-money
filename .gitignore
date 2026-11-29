@@ -42,6 +42,9 @@ secrets.*
 # WorkBuddy 本机会话 / 工作日志（含本机路径，不随项目分发）
 .workbuddy/
 
+# GitHub Actions 组装的站点目录（CI 中生成，不入库）
+_site/
+
 # ---------- 4. 前端构建产物 ----------
 node_modules/
 dist/
