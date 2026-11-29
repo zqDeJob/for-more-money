@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>股息历史 · 红利观察站</title>
+<style>
+  :root{
+    --paper:#F5F2EA; --card:#FFFDF8; --ink:#2B2B28; --muted:#6E6A60;
+    --green:#1F4A3C; --green2:#356B55; --orange:#C4643C;
+    --line:#DCD6C8; --soft:#EBE6D9; --up:#B4442E; --down:#2E7D5B;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.6}
+  .wrap{max-width:900px;margin:0 auto;padding:34px 24px 64px}
+  header{border-bottom:2px solid var(--green);padding-bottom:15px;margin-bottom:22px;
+    display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+  .kicker{font-size:11px;letter-spacing:.2em;color:var(--orange);font-weight:700}
+  h1{font-size:29px;margin:4px 0 2px;color:var(--green)}
+  .sub{font-size:13px;color:var(--muted)}
+  .navlinks{font-size:12px;color:var(--green2)}
+  .navlinks a{color:var(--green2);text-decoration:none;border-bottom:1px dotted var(--green)}
+  .lead{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--orange);
+    padding:13px 17px;font-size:13px;margin-bottom:28px}
+
+  /* —— 日期分组 —— */
+  .daygroup{margin-bottom:26px}
+  .dayhead{display:flex;align-items:center;gap:10px;margin:0 0 10px 2px}
+  .dayhead .d{font-size:16px;font-weight:700;color:var(--green)}
+  .dayhead .w{font-size:12px;color:var(--muted)}
+  .dayhead .w b{font-weight:700;color:var(--orange)}
+  .dayhead .rule{flex:1;height:1px;background:var(--line)}
+
+  /* —— 时间轴 —— */
+  .timeline{position:relative;padding-left:74px}
+  .timeline:before{content:"";position:absolute;left:57px;top:6px;bottom:6px;width:2px;background:var(--line)}
+  .entry{position:relative;margin-bottom:16px}
+  .entry .time{position:absolute;left:-74px;top:12px;width:50px;text-align:right;
+    font-size:13px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+  .entry .dot{position:absolute;left:-20px;top:16px;width:10px;height:10px;border-radius:50%;
+    background:var(--card);border:2px solid var(--green2);z-index:1}
+  .entry.first .dot{background:var(--orange);border-color:var(--orange)}
+
+  /* —— 记录卡片 —— */
+  .rec{background:var(--card);border:1px solid var(--line);border-radius:5px;padding:16px 18px}
+  .rec .meta{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .avatar{width:26px;height:26px;border-radius:50%;background:var(--green);color:#F7F4EC;
+    display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+  .author{font-size:13px;font-weight:700;color:var(--green)}
+  .badge{font-size:10px;padding:1px 7px;border-radius:9px;background:#E5EFE8;color:var(--green2);font-weight:700}
+  .badge.halt{background:#F3E3D8;color:var(--orange)}
+  .stamp{font-size:11px;color:var(--muted);margin-left:auto}
+  .title{font-size:15px;font-weight:700;color:var(--ink);margin:0 0 7px}
+  .concl{font-size:13.5px;margin:0 0 10px}
+  .snap{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0}
+  .cell{border:1px solid var(--line);border-radius:3px;padding:8px 7px;background:#FBF9F3}
+  .cell .nm{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cell .pr{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums}
+  .cell .ch{font-size:10px;font-variant-numeric:tabular-nums}
+  .cell .yl{font-size:11px;color:var(--green2);font-weight:700;margin-top:2px}
+  .cell .lv{height:3px;border-radius:2px;margin-top:5px}
+  .lv.cheap{background:var(--green2)} .lv.mid{background:#C79A3C} .lv.expensive{background:var(--orange)}
+  .why{font-size:12px;color:var(--muted);background:var(--soft);border-radius:3px;padding:9px 11px;margin-top:9px}
+  .why b{color:var(--green)}
+  .foot{display:flex;gap:14px;align-items:center;margin-top:11px;font-size:12px}
+  .foot a{color:var(--orange);text-decoration:none;font-weight:700}
+  .foot .dlink{color:var(--green2)}
+  .empty{padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:5px}
+  .disc{font-size:11.5px;color:var(--muted);border-top:1px solid var(--line);margin-top:36px;padding-top:14px}
+  .disc p{margin:7px 0}
+  @media(max-width:700px){
+    .snap{grid-template-columns:repeat(2,1fr)}
+    .timeline{padding-left:56px} .timeline:before{left:41px}
+    .entry .time{left:-56px;width:36px;font-size:11px} .entry .dot{left:-18px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <div class="kicker">Dividend History · 时间线</div>
+    <h1>股息历史</h1>
+    <div class="sub">每晚 20:00 自动记录一条 · 按日期分组 · 数据存在本地 JS 文件</div>
+  </div>
+  <div class="navlinks">
+    <a href="index.html">← 总览</a> ·
+    <a href="../index.html">工作台</a> ·
+    <a href="../投资资讯台/index.html">投资资讯台</a> ·
+    <a href="../基金配置台/index.html">基金配置台</a> ·
+    <a href="../投资管理台/investment-desk.html">投资讯息综合台</a>
+  </div>
+</header>
+
+<div class="lead">每一条是一次收盘后的快照。绿色柱=估值低位，黄色=中性，橙色=估值高位；股息率与 PB 分位按当日行情计算。点"当日报告"看完整分析。</div>
+
+<div id="feed"></div>
+
+<div class="disc">
+  <p>⚠️ <strong>风险提示与免责声明</strong>：本文/本对话内容仅为基于公开信息的分析讨论，不构成任何投资建议、理财建议或交易邀约。市场有风险，投资需谨慎。文中所涉标的、价位、策略均仅供研究参考，不保证分析准确性或完整性，不代表对任何投资结果的承诺。投资者应根据自身风险承受能力、投资目标和财务状况独立做出决策并承担相应风险。过往业绩不预示未来表现。</p>
+  <p><strong>免责声明</strong>：以上内容基于公开数据和量化分析，仅供参考，不构成投资建议。市场有风险，投资需谨慎。任何投资决策应结合个人风险承受能力、资金状况和投资目标独立判断，必要时咨询持牌专业机构。过往表现不预示未来收益。</p>
+</div>
+
+</div>
+
+<script src="data/股息历史.js"></script>
+<script>
+(function(){
+  "use strict";
+  function esc(s){
+    return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function chgCls(v){ return v>0?"up":(v<0?"down":""); }
+  function chgFmt(v){ return (v>0?"+":"")+Number(v).toFixed(2)+"%"; }
+
+  var data = window.DIVIDEND_HISTORY;
+  var feed = document.getElementById("feed");
+  if(!data || !data.records || !data.records.length){
+    feed.innerHTML = '<div class="empty">暂无历史记录。每晚 20:00 自动生成第一条。</div>';
+    return;
+  }
+
+  var recs = data.records.slice().sort(function(a,b){
+    return (b.date||"").localeCompare(a.date||"");
+  });
+
+  // 按日期分组
+  var groups = [];
+  recs.forEach(function(r){
+    var last = groups[groups.length-1];
+    if(last && last.date === r.date){ last.items.push(r); }
+    else { groups.push({date:r.date, weekday:r.weekday||"", items:[r]}); }
+  });
+
+  var html = "";
+  groups.forEach(function(g){
+    var count = g.items.length;
+    html += '<div class="daygroup">';
+    html += '<div class="dayhead"><span class="d">' + esc(g.date.slice(5).replace("-","月")) + '日</span>' +
+            '<span class="w">' + esc(g.weekday) + ' · <b>' + count + '条</b></span>' +
+            '<span class="rule"></span></div>';
+    html += '<div class="timeline">';
+    g.items.forEach(function(r,i){
+      var stocks = r.stocks || [];
+      var cells = "";
+      stocks.forEach(function(s){
+        cells += '<div class="cell">' +
+          '<div class="nm" title="' + esc(s.name) + '">' + esc(s.name) + '</div>' +
+          '<div class="pr">' + esc(s.price) + '</div>' +
+          '<div class="ch ' + chgCls(s.change) + '">' + chgFmt(s.change) + '</div>' +
+          '<div class="yl">息 ' + esc(s.yield) + '%</div>' +
+          '<div class="lv ' + esc(s.level||"") + '"></div>' +
+        '</div>';
+      });
+      var badge = r.tag ? '<span class="badge">' + esc(r.tag) + '</span>' : '';
+      if(r.marketStatus === "休市") badge += '<span class="badge halt">休市</span>';
+      var reportLink = r.report ?
+        '<a href="' + esc(r.report) + '">当日报告 →</a>' : '';
+      html += '<div class="entry' + (i===0?" first":"") + '">' +
+        '<div class="time">' + esc(r.time||"") + '</div><div class="dot"></div>' +
+        '<div class="rec">' +
+          '<div class="meta"><span class="avatar">息</span>' +
+            '<span class="author">红利观察站</span>' + badge +
+            '<span class="stamp">行情截面 ' + esc(r.marketDate||r.date) + '</span></div>' +
+          '<div class="title">' + stocks.length + ' 只红利股 · 收盘快照</div>' +
+          '<p class="concl">' + esc(r.conclusion||"") + '</p>' +
+          '<div class="snap">' + cells + '</div>' +
+          '<div class="why"><b>要点：</b>' + esc(r.note||"") + '</div>' +
+          '<div class="foot">' + reportLink +
+            '<span class="dlink">数据版本 v' + esc(data.version||1) + '</span></div>' +
+        '</div>' +
+      '</div>';
+    });
+    html += '</div></div>';
+  });
+  feed.innerHTML = html;
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,388 @@
+<script setup>
+import { computed, ref, watch } from 'vue'
+import { num, pct, cls } from '../utils/format.js'
+
+const props = defineProps({
+  data: { type: Object, required: true }
+})
+const emit = defineEmits(['navigate'])
+
+const WEEK = ['一', '二', '三', '四', '五', '六', '日']
+
+// ===== 归档数据：优先用 日报历史.js，缺失时从当期三个模块拼一期 =====
+const news = computed(() => props.data.news || {})
+const fallback = computed(() => {
+  const n = news.value
+  const dv = props.data.dividend || {}
+  const fd = props.data.fund || {}
+  const snap = (dv.records || [])[0] || null
+  const d = n.daily || {}
+  return {
+    key: d.date || n.meta?.date || '',
+    issueNumber: 1,
+    date: d.date || n.meta?.date || '',
+    weekday: d.weekday || n.meta?.weekday || '',
+    weekdayShort: (d.weekday || '').replace('星期', '周'),
+    status: d.status || '',
+    title: (d.introduction || '').split(/[；;]/)[0].slice(0, 42),
+    count: (n.items || []).length,
+    archivedFrom: 'fallback',
+    marketDate: n.meta?.marketDate || '',
+    marketStatus: n.meta?.marketStatus || '',
+    introduction: d.introduction || '',
+    headline: d.headline || '',
+    highlights: d.highlights || [],
+    sections: d.sections || [],
+    briefs: d.briefs || [],
+    note: d.note || '',
+    items: n.items || [],
+    clusters: n.clusters || [],
+    stocks: snap?.stocks || [],
+    funds: (fd.sectors || []).map((s) => ({
+      key: s.key, name: s.name, sub: s.sub,
+      action: s.advice?.action, tone: s.advice?.tone, title: s.advice?.title,
+      reason: s.advice?.reason, trigger: s.advice?.trigger, flow: s.advice?.flow
+    })),
+    fundRanks: fd.ranks || { add: [], reduce: [] },
+    fundTransfer: fd.transfer || []
+  }
+})
+
+const issues = computed(() => {
+  const h = props.data.dailyHistory
+  const list = h && Array.isArray(h.issues) && h.issues.length ? h.issues : [fallback.value]
+  return list.slice().sort((a, b) => String(b.key).localeCompare(String(a.key)))
+})
+
+const selectedKey = ref('')
+watch(issues, (list) => {
+  if (!list.length) return
+  if (!list.some((i) => i.key === selectedKey.value)) selectedKey.value = list[0].key
+}, { immediate: true })
+
+const current = computed(() => issues.value.find((i) => i.key === selectedKey.value) || issues.value[0] || {})
+const idx = computed(() => issues.value.findIndex((i) => i.key === current.value.key))
+const newer = computed(() => idx.value > 0 ? issues.value[idx.value - 1] : null)
+const older = computed(() => idx.value >= 0 && idx.value < issues.value.length - 1 ? issues.value[idx.value + 1] : null)
+
+function pick(key) {
+  selectedKey.value = key
+  if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+// ===== 日历：当前期所在月份，有日报的日期可点 =====
+const calendar = computed(() => {
+  const date = current.value.date || current.value.key || ''
+  const m = /^(\d{4})-(\d{2})/.exec(date)
+  if (!m) return null
+  const y = Number(m[1]), mo = Number(m[2])
+  const days = new Date(y, mo, 0).getDate()
+  const lead = (new Date(y, mo - 1, 1).getDay() + 6) % 7
+  const has = new Set(issues.value.map((i) => i.key))
+  const cells = []
+  for (let i = 0; i < lead; i++) cells.push(null)
+  for (let d = 1; d <= days; d++) {
+    const key = `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+    cells.push({ d, key, has: has.has(key) })
+  }
+  const inMonth = issues.value.filter((i) => String(i.key).startsWith(`${y}-${String(mo).padStart(2, '0')}`)).length
+  return { label: `${y} 年 ${mo} 月`, cells, inMonth }
+})
+
+// ===== 往期归档：按月份分组 =====
+const groups = computed(() => {
+  const g = {}
+  issues.value.forEach((i) => {
+    const k = String(i.key).slice(0, 7)
+    ;(g[k] = g[k] || []).push(i)
+  })
+  return Object.keys(g).sort().reverse().map((k) => ({
+    key: k,
+    label: `${k.slice(0, 4)} 年 ${Number(k.slice(5))} 月`,
+    items: g[k]
+  }))
+})
+
+function weekdayOf(key) {
+  const it = issues.value.find((i) => i.key === key)
+  if (it && it.weekdayShort) return it.weekdayShort
+  const d = new Date(key + 'T00:00:00')
+  return isNaN(d) ? '' : '周' + WEEK[(d.getDay() + 6) % 7]
+}
+
+// ===== 三段式正文：持仓股票 / 基金 / 今日新闻 =====
+const curItems = computed(() => current.value.items || [])
+function itemById(id) { return curItems.value.find((x) => x.id === id) }
+function catName(k) {
+  const c = (news.value.categories || []).find((x) => x.key === k)
+  return c ? c.name : k
+}
+function srcName(id) {
+  const s = (news.value.sources || []).find((x) => x.id === id)
+  return s ? s.name : id
+}
+function actionOfStock(s) {
+  const p = Number(s.pbPct)
+  if (p < 30) return { label: '分批加仓', c: 'add', note: 'PB 分位＜30%，安全边际较高' }
+  if (p > 70) return { label: '逢高减仓', c: 'cut', note: 'PB 分位＞70%，持有者可减、未持有者不追' }
+  return { label: '持有观察', c: 'hold', note: '估值居中，等价格到位再动' }
+}
+const stockActions = computed(() => (current.value.stocks || []).map((s) => ({ s, a: actionOfStock(s) })))
+const headline = computed(() => itemById(current.value.headline))
+const highlights = computed(() => (current.value.highlights || []).map(itemById).filter(Boolean))
+const daySections = computed(() => (current.value.sections || []).map((s) => ({
+  title: s.title, items: (s.items || []).map(itemById).filter(Boolean)
+})))
+const briefs = computed(() => (current.value.briefs || []).map(itemById).filter(Boolean))
+const funds = computed(() => current.value.funds || [])
+function toneCls(t) { return t === 'pos' ? 'add' : t === 'neg' ? 'cut' : 'hold' }
+const ranks = computed(() => current.value.fundRanks || { add: [], reduce: [] })
+</script>
+
+<template>
+<div class="daily-view">
+  <div class="page-head">
+    <div class="kicker">DAILY · 决策日报</div>
+    <h2>AI 决策日报</h2>
+    <div class="desc">股票行情与加减仓 → 基金加减仓 → 今日新闻 · 共 {{ issues.length }} 期</div>
+  </div>
+
+  <!-- 期数 + 上/下期 -->
+  <div class="issue-bar">
+    <div class="issue-id">
+      <span class="issue-no">第 {{ current.issueNumber || idx + 1 }} 期</span>
+      <span class="issue-date">{{ current.date || current.key }} {{ current.weekday }}</span>
+      <span class="issue-status">{{ current.status }}</span>
+      <span v-if="current.archivedFrom === 'window-backfill'" class="tag">回溯归档</span>
+    </div>
+    <div class="issue-nav">
+      <button class="btn ghost" :disabled="!older" @click="older && pick(older.key)">← 上一期</button>
+      <button class="btn ghost" :disabled="!newer" @click="newer && pick(newer.key)">下一期 →</button>
+    </div>
+  </div>
+
+  <div class="archive-grid">
+    <!-- 日历 -->
+    <div class="card cal-card">
+      <div class="cal-head"><b>{{ calendar ? calendar.label : '日历' }}</b><span>本月 {{ calendar ? calendar.inMonth : 0 }} 期</span></div>
+      <div v-if="calendar" class="cal">
+        <div v-for="w in WEEK" :key="w" class="cal-w">{{ w }}</div>
+        <template v-for="(c, i) in calendar.cells" :key="i">
+          <span v-if="!c" class="cal-cell empty"></span>
+          <button v-else class="cal-cell" :class="{ has: c.has, cur: c.key === current.key }"
+            :disabled="!c.has" @click="pick(c.key)">{{ c.d }}</button>
+        </template>
+      </div>
+      <p class="muted small">有日报的日期可点击回看；空白日表示当晚未出刊。</p>
+    </div>
+
+    <!-- 往期归档 -->
+    <div class="card archive-card">
+      <div class="cal-head"><b>往期归档</b><span>共 {{ issues.length }} 期</span></div>
+      <div class="archive-scroll">
+        <div v-for="g in groups" :key="g.key" class="arch-group">
+          <div class="arch-month">{{ g.label }}</div>
+          <button v-for="i in g.items" :key="i.key" class="arch-row" :class="{ cur: i.key === current.key }" @click="pick(i.key)">
+            <span class="arch-day">
+              <b>{{ String(i.key).slice(8, 10) }}</b>
+              <small>{{ weekdayOf(i.key) }}</small>
+            </span>
+            <span class="arch-main">
+              <span class="arch-title">{{ i.title || 'AI 决策日报 · ' + i.key }}</span>
+              <span class="arch-meta">第 {{ i.issueNumber }} 期 · {{ i.count }} 条 · {{ i.status }}</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 当期正文 -->
+  <div class="report">
+    <div class="report-head">
+      <div class="kicker">INTELLIGENCE DESK · DAILY BRIEF</div>
+      <h3>{{ current.date }} {{ current.weekday }} · AI 决策日报</h3>
+      <p v-if="current.introduction" class="intro">{{ current.introduction }}</p>
+    </div>
+
+    <div v-if="headline" class="headline">
+      <span class="hl-label">头条</span>
+      <a v-if="headline.url" :href="headline.url" target="_blank" rel="noopener"><b>{{ headline.title }}</b></a>
+      <b v-else>{{ headline.title }}</b>
+      <p>{{ headline.summary }}</p>
+      <span class="muted small">{{ srcName(headline.sourceId) }} · {{ headline.date }} {{ headline.time }}</span>
+    </div>
+
+    <!-- ① 持仓股票：行情与加减仓判断 -->
+    <div class="block">
+      <div class="bhead"><span class="bno">01</span><h4>持仓股票 · 行情与加 / 减仓判断</h4></div>
+      <p class="bsub">行情口径 {{ current.marketDate || '—' }}（{{ current.marketStatus || '—' }}）· {{ current.stocks ? current.stocks.length : 0 }} 只跟踪标的；按 PB 历史分位粗判：＜30% 安全边际较高，＞70% 偏贵；仅为规则提示，需结合分红与盈利趋势复核。</p>
+      <div v-if="stockActions.length" class="table-wrap">
+        <table class="mkt merged">
+          <thead><tr>
+            <th>标的</th><th class="num">现价</th><th class="num">涨跌</th><th class="num">股息率</th>
+            <th class="num">PB 分位</th><th>加减仓判断</th><th>原始信号 · 买入锚点</th>
+          </tr></thead>
+          <tbody>
+            <tr v-for="r in stockActions" :key="r.s.code">
+              <td><b>{{ r.s.name }}</b><br><span class="muted small">{{ r.s.code }}</span></td>
+              <td class="num">{{ num(r.s.price, 2) }}</td>
+              <td class="num" :class="cls(r.s.change)">{{ pct(r.s.change) }}</td>
+              <td class="num">{{ num(r.s.yield, 2) }}%</td>
+              <td class="num">{{ num(r.s.pbPct, 0) }}%</td>
+              <td>
+                <span class="act" :class="r.a.c">{{ r.a.label }}</span>
+                <div class="judge-note">{{ r.a.note }}</div>
+              </td>
+              <td class="sig-cell">
+                {{ r.s.signal }}
+                <div class="muted small">买入锚点 {{ r.s.anchor || '—' }}</div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div v-else class="empty">该期未留存股票行情快照（回溯归档只保留资讯条目）。</div>
+    </div>
+
+    <!-- ③ 基金 -->
+    <div class="block">
+      <div class="bhead"><span class="bno">02</span><h4>基金六板块 · 加 / 减仓</h4></div>
+      <p class="bsub">按 ETF 资金流向与估值给出建议，含触发条件与失效条件。</p>
+      <div v-if="funds.length" class="fund-grid">
+        <div v-for="f in funds" :key="f.key" class="fund">
+          <div class="ft">{{ f.name }} <span class="act" :class="toneCls(f.tone)">{{ f.action }}</span></div>
+          <div>{{ f.title }}</div>
+          <div class="fr">{{ f.reason }}<span v-if="f.trigger"> · 触发：{{ f.trigger }}</span></div>
+        </div>
+      </div>
+      <div v-else class="empty">该期未留存基金板块快照。</div>
+      <div v-if="(ranks.add || []).length || (ranks.reduce || []).length" class="rank-row">
+        <div class="rank-box"><b>本日加仓榜</b><span v-for="(r, i) in (ranks.add || []).slice(0, 3)" :key="i">{{ r.name || r.code || r }}</span></div>
+        <div class="rank-box"><b>本日减仓榜</b><span v-for="(r, i) in (ranks.reduce || []).slice(0, 3)" :key="i">{{ r.name || r.code || r }}</span></div>
+      </div>
+    </div>
+
+    <!-- ③ 今日新闻 -->
+    <div class="block">
+      <div class="bhead"><span class="bno">03</span><h4>今日新闻</h4></div>
+      <p class="bsub">只从已入选资料编排，报过的事件仅在有新进展时跟进；不重写事实。</p>
+      <div v-if="highlights.length" class="hl-list">
+        <div v-for="h in highlights" :key="h.id" class="hl">
+          <a v-if="h.url" :href="h.url" target="_blank" rel="noopener">{{ h.title }}</a>
+          <span v-else>{{ h.title }}</span>
+          <span class="muted small"> · {{ catName(h.category) }}</span>
+        </div>
+      </div>
+      <div v-for="s in daySections" :key="s.title" class="sec-block">
+        <div class="sec-title">{{ s.title }}</div>
+        <ul class="briefs">
+          <li v-for="x in s.items" :key="x.id">
+            <a v-if="x.url" :href="x.url" target="_blank" rel="noopener">{{ x.title }}</a>
+            <span v-else>{{ x.title }}</span>
+            <span class="muted small"> · {{ srcName(x.sourceId) }}</span>
+          </li>
+        </ul>
+      </div>
+      <div v-if="briefs.length" class="sec-block">
+        <div class="sec-title">简讯</div>
+        <ul class="briefs">
+          <li v-for="x in briefs" :key="x.id">
+            <a v-if="x.url" :href="x.url" target="_blank" rel="noopener">{{ x.title }}</a>
+            <span v-else>{{ x.title }}</span>
+          </li>
+        </ul>
+      </div>
+      <p v-if="current.note" class="muted small">{{ current.note }}</p>
+    </div>
+  </div>
+
+  <div class="foot-links">
+    <button class="btn ghost" @click="emit('navigate', 'news.hot')">看热点榜 →</button>
+    <button class="btn ghost" @click="emit('navigate', 'news.feed')">看全部资讯 →</button>
+  </div>
+</div>
+</template>
+
+<style scoped>
+.issue-bar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;background:var(--accent-soft);border:1px solid var(--line-soft);border-radius:var(--radius-card);padding:12px 18px;margin-bottom:16px}
+.issue-id{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.issue-no{font-size:15px;font-weight:700;color:var(--accent)}
+.issue-date{color:var(--ink);font-weight:600}
+.issue-status{font-size:11px;padding:2px 9px;border-radius:999px;background:var(--card);border:1px solid var(--line-soft)}
+.issue-nav{display:flex;gap:8px}
+.issue-nav .btn:disabled{opacity:.4;cursor:not-allowed}
+
+.archive-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;margin-bottom:22px}
+.cal-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:12px;font-size:13px}
+.cal-head span{font-size:11px;color:var(--muted)}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:10px}
+.cal-w{text-align:center;font-size:10px;color:var(--muted);padding:3px 0;font-weight:700}
+.cal-cell{height:30px;border:1px solid transparent;background:transparent;color:var(--muted);font:inherit;font-size:11.5px;border-radius:var(--radius-mark);cursor:default;font-variant-numeric:tabular-nums}
+.cal-cell.empty{cursor:default}
+.cal-cell.has{background:var(--bg-sunk);color:var(--ink-2);cursor:pointer;font-weight:700}
+.cal-cell.has:hover{border-color:var(--accent);color:var(--accent)}
+.cal-cell.cur{background:var(--accent);color:var(--on-solid);border-color:var(--accent)}
+.archive-card{padding-bottom:12px}
+.archive-scroll{max-height:236px;overflow-y:auto;scrollbar-width:thin}
+.arch-group{margin-bottom:12px}
+.arch-month{font-size:10.5px;letter-spacing:.1em;color:var(--muted);font-weight:700;padding:0 2px 6px;border-bottom:1px solid var(--line-soft);margin-bottom:4px}
+.arch-row{display:flex;gap:12px;width:100%;text-align:left;border:0;background:transparent;color:var(--ink-2);font:inherit;padding:8px 7px;border-radius:var(--radius-control);cursor:pointer}
+.arch-row:hover{background:var(--bg-sunk)}
+.arch-row.cur{background:var(--accent-soft)}
+.arch-day{display:flex;flex-direction:column;align-items:center;min-width:32px;line-height:1.2}
+.arch-day b{font-size:17px;color:var(--ink);font-variant-numeric:tabular-nums}
+.arch-row.cur .arch-day b{color:var(--accent)}
+.arch-day small{font-size:9.5px;color:var(--muted)}
+.arch-main{display:flex;flex-direction:column;gap:2px;min-width:0}
+.arch-title{font-size:12.5px;font-weight:600;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arch-meta{font-size:10.5px;color:var(--muted)}
+
+.report{background:var(--card);border:1px solid var(--line);border-radius:var(--radius-card);padding:22px 26px}
+.report-head{border-bottom:2px solid var(--accent);padding-bottom:14px;margin-bottom:18px}
+.report-head .kicker{font-size:10.5px;letter-spacing:.18em;color:var(--accent);font-weight:700}
+.report-head h3{font-size:21px;color:var(--accent);margin:6px 0 10px;font-weight:700}
+.intro{background:var(--bg-sunk);padding:12px 14px;border-radius:var(--radius-control);font-size:13px;line-height:1.85;margin:0 0 12px;color:var(--ink-2)}
+.headline{padding:13px 15px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:var(--radius-control);margin-bottom:6px}
+.hl-label{display:inline-block;font-size:10px;letter-spacing:.1em;color:var(--accent);font-weight:700;margin-right:9px}
+.headline b{font-size:14px;color:var(--ink)}
+.headline a:hover b{color:var(--accent)}
+.headline p{font-size:12.5px;color:var(--muted);line-height:1.8;margin:7px 0 4px}
+.block{border-top:1px solid var(--line);padding-top:16px;margin-top:20px}
+.bhead{display:flex;align-items:baseline;gap:10px;margin-bottom:3px}
+.bno{font-family:Georgia,serif;font-size:22px;color:var(--accent);line-height:1}
+.bhead h4{margin:0;font-size:16px;color:var(--accent);font-weight:700}
+.bsub{font-size:11.5px;color:var(--muted);margin:0 0 12px;line-height:1.7}
+table.mkt{width:100%;border-collapse:collapse;font-size:12px}
+table.mkt th{text-align:left;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);padding:8px 7px;white-space:nowrap}
+table.mkt td{padding:8px 7px;border-bottom:1px solid var(--line-soft);font-variant-numeric:tabular-nums}
+table.mkt td.num,table.mkt th.num{text-align:right}
+.fund-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+table.mkt.merged th:nth-last-child(2),table.mkt.merged td:nth-last-child(2){min-width:124px}
+table.mkt.merged th:last-child,table.mkt.merged td:last-child{min-width:200px}
+table.mkt.merged td .act{margin-left:0}
+.judge-note{font-size:10.5px;color:var(--muted);margin-top:5px;line-height:1.5}
+.sig-cell{line-height:1.65}
+.sig-cell .small{margin-top:4px;line-height:1.5}
+.act{display:inline-block;padding:2px 9px;border-radius:999px;font-size:10.5px;font-weight:700;color:var(--on-solid);white-space:nowrap;margin-left:6px}
+.act.add{background:var(--up)}
+.act.cut{background:var(--down)}
+.act.hold{background:var(--bg-sunk);border:1px solid var(--line-soft);color:var(--muted)}
+.fund{padding:11px 13px;background:var(--bg-sunk);border-radius:var(--radius-control);font-size:12px;line-height:1.7}
+.fund .ft{color:var(--accent);font-weight:700;margin-bottom:4px}
+.fund .fr{color:var(--muted);font-size:11px;margin-top:5px}
+.rank-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin-top:11px}
+.rank-box{display:flex;flex-direction:column;gap:4px;background:var(--bg-sunk);border-radius:var(--radius-control);padding:10px 13px;font-size:11.5px;color:var(--muted)}
+.rank-box b{color:var(--ink);font-size:12px;margin-bottom:2px}
+.rank-box span{font-variant-numeric:tabular-nums}
+.hl-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.hl{padding:9px 11px;background:var(--bg-sunk);border-radius:var(--radius-control);font-size:12px;line-height:1.6}
+.hl a:hover{color:var(--accent)}
+.sec-block{margin-top:12px}
+.sec-title{font-size:12px;font-weight:700;color:var(--accent);margin-bottom:5px}
+.briefs{margin:0;padding-left:18px;font-size:11.5px;color:var(--muted);line-height:1.9}
+.briefs a:hover{color:var(--accent)}
+.foot-links{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+@media(max-width:1000px){.archive-grid{grid-template-columns:minmax(0,1fr)}.fund-grid,.hl-list,.rank-row{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.report{padding:16px}.issue-bar{flex-direction:column;align-items:flex-start}}
+</style>

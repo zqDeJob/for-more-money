@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="FMM">
+  <defs>
+    <linearGradient id="f" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E79A7B" />
+      <stop offset="1" stop-color="#B3402A" />
+    </linearGradient>
+    <linearGradient id="m1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2FA8A0" />
+      <stop offset="1" stop-color="#145F68" />
+    </linearGradient>
+    <linearGradient id="m2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5C8FC7" />
+      <stop offset="1" stop-color="#1D4E7C" />
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="#faf9f6" stroke="#dfe4e1" stroke-width="1.5" />
+  <!-- 侧栏 Logo 的三色 F / M / M 矢量路径，去掉浮动动画，紧凑居中到方形画布 -->
+  <g transform="translate(1.3 19.2) scale(0.58)">
+    <rect x="4" y="8" width="7" height="28" rx="2" fill="url(#f)" />
+    <rect x="4" y="8" width="20" height="7" rx="2" fill="url(#f)" />
+    <rect x="4" y="19" width="16" height="6" rx="2" fill="url(#f)" />
+    <path d="M32 36 V8 h7 l9 13 9 -13 h7 v28 h-7 V20 l-9 12 -9 -12 v16 z" fill="url(#m1)" />
+    <path d="M70 36 V8 h7 l9 13 9 -13 h7 v28 h-7 V20 l-9 12 -9 -12 v16 z" fill="url(#m2)" />
+  </g>
+</svg>

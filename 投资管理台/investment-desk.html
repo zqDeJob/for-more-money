@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>投资讯息综合台 · 基金与股票</title>
+<style>
+:root{
+  --paper:#F5F2EA; --paper2:#EFEBE0; --card:#FBF9F4;
+  --ink:#20382F; --ink2:#4A6156; --ink3:#7C8B82;
+  --terra:#B85C37; --terra2:#E4C9B9;
+  --line:#DAD4C6; --up:#B23A2E; --down:#2F7A5A;
+  --shadow:0 1px 2px rgba(32,56,47,.06);
+}
+*{box-sizing:border-box}
+.topbar{background:#1F4A3C;color:#F7F4EC}
+.topbar-inner{max-width:1080px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{font-size:14px;letter-spacing:.12em;font-weight:700;color:#F2C79F;text-decoration:none}
+.navlinks{display:flex;gap:4px;flex-wrap:wrap}
+.navlinks a{color:#D8E3DC;font-size:12px;text-decoration:none;padding:5px 11px;border-radius:3px;border:1px solid transparent}
+.navlinks a:hover{background:rgba(255,255,255,.09);color:#fff}
+.navlinks a.on{background:#F2C79F;color:#1F4A3C;font-weight:700;border-color:#F2C79F}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;
+  font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:Georgia,"Songti SC","SimSun",serif;font-weight:600;margin:0}
+h1{font-size:26px;letter-spacing:.5px}
+h2{font-size:19px;margin-bottom:4px}
+h3{font-size:15px;margin:18px 0 8px}
+p{margin:6px 0}
+small,.muted{color:var(--ink3)}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 22px 60px}
+header.top{border-bottom:2px solid var(--ink);padding-bottom:16px;margin-bottom:18px;
+  display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.kicker{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--terra);margin-bottom:6px}
+.sub{color:var(--ink2);font-size:13px}
+.status{font-size:12px;color:var(--ink3);text-align:right}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:22px;border-bottom:1px solid var(--line);padding-bottom:8px}
+nav.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:7px 12px;
+  color:var(--ink2);font-size:13px;cursor:pointer;font-family:inherit}
+nav.tabs button.active{color:var(--terra);border-bottom-color:var(--terra);font-weight:600}
+section.page{display:none} section.page.active{display:block}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0 24px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:var(--shadow)}
+.card .label{font-size:11px;letter-spacing:1px;color:var(--ink3);text-transform:uppercase}
+.card .value{font-size:24px;font-family:Georgia,serif;margin-top:4px}
+.card .note{font-size:12px;color:var(--ink2);margin-top:2px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:18px;box-shadow:var(--shadow)}
+.lead{background:var(--paper2);border-left:3px solid var(--terra);padding:12px 16px;border-radius:0 8px 8px 0;margin-bottom:18px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:11px;letter-spacing:.5px;color:var(--ink3);text-transform:uppercase;background:var(--paper2)}
+tr:hover td{background:#F7F4EC}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+.up{color:var(--up)} .down{color:var(--down)}
+.tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:20px;border:1px solid var(--line);color:var(--ink2)}
+.tag.good{background:#E4F0E9;border-color:#B9D6C6;color:#205C42}
+.tag.warn{background:#F6E8D9;border-color:#E4C9B9;color:#9A4A22}
+.tag.bad{background:#F4E1DD;border-color:#E7BDB5;color:#8E2F24}
+.btn{display:inline-flex;align-items:center;gap:6px;background:var(--ink);color:#F7F4EA;border:0;
+  border-radius:7px;padding:8px 14px;font-size:13px;cursor:pointer;font-family:inherit}
+.btn:hover{background:#2E4B40}
+.btn.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sec:hover{background:var(--paper2)}
+.btn.terra{background:var(--terra)} .btn.terra:hover{#9C4A2A}
+input,select,textarea{font-family:inherit;font-size:13px;padding:7px 9px;border:1px solid var(--line);
+  border-radius:6px;background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--terra2);border-color:var(--terra)}
+label{font-size:12px;color:var(--ink2);display:block;margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.field{margin-bottom:12px}
+.empty{padding:26px;text-align:center;color:var(--ink3);border:1px dashed var(--line);border-radius:8px;background:#FAF8F2}
+.hint{font-size:12px;color:var(--ink3);margin-top:6px}
+.bar{height:7px;background:var(--paper2);border-radius:4px;overflow:hidden;min-width:70px}
+.bar i{display:block;height:100%;background:var(--terra)}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:22px;text-align:center;color:var(--ink2);cursor:pointer;background:#FAF8F2}
+.drop.over{border-color:var(--terra);background:#F6EDE5}
+pre{background:var(--paper2);border:1px solid var(--line);border-radius:8px;padding:12px;overflow:auto;font-size:12px;line-height:1.5}
+code{font-family:Consolas,Monaco,monospace;background:var(--paper2);padding:1px 5px;border-radius:4px;font-size:12px}
+ol,ul{margin:8px 0;padding-left:22px} li{margin:4px 0}
+.chartbox{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+svg{max-width:100%}
+.footer-note{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);font-size:11px;color:var(--ink3);line-height:1.7}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;
+  padding:10px 18px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+.toast.show{opacity:1}
+.rowact{display:flex;gap:6px}
+.mini{font-size:11px;padding:3px 7px;border:1px solid var(--line);background:none;border-radius:5px;cursor:pointer;color:var(--ink2)}
+.mini:hover{background:var(--paper2)}
+.chk{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.chk input{margin-top:4px}
+.ai-out{white-space:pre-wrap;background:var(--paper2);border:1px solid var(--line);border-radius:8px;padding:14px;min-height:60px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="topbar-inner">
+  <a class="brand" href="../index.html">投资工作台 / WORKSPACE</a>
+  <div class="navlinks">
+    <a href="../基金配置台/index.html">基金配置台</a>
+    <a href="../红利日报/index.html">红利观察</a>
+    <a href="../投资资讯台/index.html">投资资讯台</a>
+    <a class="on" href="investment-desk.html">投资讯息综合台</a>
+  </div>
+</div></div>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="kicker">Investment information desk · v1.0</div>
+      <h1>基金与股票 · 投资讯息综合台</h1>
+      <div class="sub">数据在本地计算 · AI 只做解读 · 不出具买卖指令</div>
+    </div>
+    <div class="status" id="status">尚未导入数据</div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-t="overview" class="active">总览</button>
+    <button data-t="dividend">股息选股</button>
+    <button data-t="fund">基金体检</button>
+    <button data-t="position">仓位决策</button>
+    <button data-t="holdings">持仓管理</button>
+    <button data-t="data">数据与AI</button>
+  </nav>
+
+  <!-- ============ 总览 ============ -->
+  <section class="page active" id="page-overview">
+    <div class="lead"><strong>先看组合，再看个股。</strong> 单一持仓再好，若行业高度集中、票数过多，本身就是风险。本页所有盈亏按您录入的成本价与最新价计算。</div>
+    <div class="cards" id="ov-cards"></div>
+    <div class="panel">
+      <h2>组合结构</h2>
+      <div class="chartbox">
+        <div id="ov-donut"></div>
+        <div id="ov-alloc" style="flex:1;min-width:240px"></div>
+      </div>
+      <div class="hint">集中度按持仓市值占比计算。单一标的 &gt;25% 或单一行业 &gt;40% 需警惕。</div>
+    </div>
+    <div class="panel">
+      <h2>结构性问题自检</h2>
+      <div id="ov-issues"></div>
+    </div>
+  </section>
+
+  <!-- ============ 股息选股 ============ -->
+  <section class="page" id="page-dividend">
+    <div class="lead"><strong>高股息 ≠ 好资产。</strong> 评分围绕五个维度：分红持续性、派息率稳定性、自由现金流覆盖、周期因素、估值匹配。单次高股息或派息率超过 100% 都会显著扣分。</div>
+    <div class="panel">
+      <h2>股息质量评分</h2>
+      <p class="hint">需要每只股票的：连续分红年数、派息率(%)、自由现金流覆盖倍数、是否强周期、PE 历史分位(%)。可在「持仓管理」录入或从 JSON 导入。</p>
+      <table id="div-table"><thead><tr>
+        <th>标的</th><th class="num">股息率</th><th class="num">持续性</th><th class="num">派息率</th>
+        <th class="num">FCF覆盖</th><th class="num">估值分位</th><th>评分</th><th>结论</th>
+      </tr></thead><tbody></tbody></table>
+      <div id="div-empty" class="empty" style="display:none">暂无可评分的股息数据，请先在「持仓管理」录入字段或导入 JSON。</div>
+    </div>
+    <div class="panel">
+      <h2>评分口径</h2>
+      <table><thead><tr><th>维度</th><th>满分条件</th><th>警示条件</th></tr></thead><tbody>
+        <tr><td>持续性</td><td>连续分红 ≥5 年</td><td>不足 2 年</td></tr>
+        <tr><td>派息率稳定性</td><td>30%–70% 区间</td><td>&gt;100%（动用储备）或 &lt;20%</td></tr>
+        <tr><td>自由现金流覆盖</td><td>FCF ÷ 分红 ≥ 1.5 倍</td><td>&lt; 1 倍（靠债务分红）</td></tr>
+        <tr><td>周期因素</td><td>现金流稳定、商业模式成熟</td><td>强周期，景气高点大分红</td></tr>
+        <tr><td>估值匹配</td><td>PE 历史分位 ≤30%</td><td>分位 &gt;70%（估值透支）</td></tr>
+      </tbody></table>
+      <div class="hint">行业基准不同，不跨行业直接比股息率；港股还需计入股息税差异。</div>
+    </div>
+  </section>
+
+  <!-- ============ 基金体检 ============ -->
+  <section class="page" id="page-fund">
+    <div class="lead"><strong>基金体检看四件事：</strong>回撤、波动、风险调整收益、以及净值曲线是否已经破坏。单月涨跌说明不了什么，需要完整净值序列。</div>
+    <div class="panel">
+      <h2>净值序列</h2>
+      <p class="hint">通过「数据与AI」导入 sync_data.py 生成的 JSON，其中 <code>navHistory</code> 为 <code>{date,nav}</code> 数组。</p>
+      <div id="fund-list"></div>
+    </div>
+  </section>
+
+  <!-- ============ 仓位决策 ============ -->
+  <section class="page" id="page-position">
+    <div class="lead"><strong>仓位由风险预算反推，不由信心正推。</strong> 先定"这笔最多能亏账户的百分之几"和"止损距离"，再算出可承受仓位。止损距离越远，仓位应该越小。</div>
+    <div class="panel">
+      <h2>风险预算计算器</h2>
+      <div class="grid2">
+        <div class="field"><label>账户总资金（元）</label><input id="p-capital" type="number" min="0" value="100000"></div>
+        <div class="field"><label>单笔最大可亏（占账户 %）</label><input id="p-risk" type="number" min="0.1" max="20" step="0.1" value="2"></div>
+        <div class="field"><label>止损距离（%）</label><input id="p-stop" type="number" min="0.5" max="50" step="0.5" value="8"></div>
+        <div class="field"><label>不确定性（决定首笔比例）</label>
+          <select id="p-unc"><option value="0.2">高 · 首笔 20%</option><option value="0.35" selected>中 · 首笔 35%</option><option value="0.5">低 · 首笔 50%</option></select>
+        </div>
+        <div class="field"><label>单一行业仓位上限（%）</label><input id="p-scap" type="number" min="1" max="100" value="30"></div>
+        <div class="field"><label>该行业当前仓位（%）</label><input id="p-scur" type="number" min="0" max="100" value="0"></div>
+      </div>
+      <button class="btn" id="p-calc">计算仓位</button>
+      <div id="p-result" style="margin-top:16px"></div>
+    </div>
+    <div class="panel">
+      <h2>加仓 / 减仓触发清单</h2>
+      <div id="p-triggers"></div>
+    </div>
+  </section>
+
+  <!-- ============ 持仓管理 ============ -->
+  <section class="page" id="page-holdings">
+    <div class="lead">数据只存在本机浏览器（localStorage），不会上传。建议定期用「导出 CSV」备份。</div>
+    <div class="panel">
+      <h2>添加 / 编辑持仓</h2>
+      <div class="grid2">
+        <div class="field"><label>代码</label><input id="f-code" placeholder="600000"></div>
+        <div class="field"><label>名称</label><input id="f-name" placeholder="名称"></div>
+        <div class="field"><label>类型</label><select id="f-type"><option value="stock">股票</option><option value="fund">场外基金</option></select></div>
+        <div class="field"><label>持有份额</label><input id="f-shares" type="number" min="0" step="0.01"></div>
+        <div class="field"><label>成本价</label><input id="f-cost" type="number" min="0" step="0.0001"></div>
+        <div class="field"><label>最新价 / 最新净值</label><input id="f-price" type="number" min="0" step="0.0001"></div>
+        <div class="field"><label>行业 / 主题</label><input id="f-sector" placeholder="如：银行"></div>
+        <div class="field"><label>连续分红年数</label><input id="f-dy" type="number" min="0" max="50"></div>
+        <div class="field"><label>派息率 %</label><input id="f-pr" type="number" min="0" max="500"></div>
+        <div class="field"><label>FCF 覆盖倍数</label><input id="f-fcf" type="number" min="0" step="0.1"></div>
+        <div class="field"><label>PE 历史分位 %</label><input id="f-pep" type="number" min="0" max="100"></div>
+        <div class="field"><label>强周期行业？</label><select id="f-cyc"><option value="0">否</option><option value="1">是</option></select></div>
+      </div>
+      <input type="hidden" id="f-edit">
+      <button class="btn" id="f-add">保存持仓</button>
+      <button class="btn sec" id="f-reset">清空表单</button>
+    </div>
+    <div class="panel">
+      <h2>持仓列表</h2>
+      <div class="rowact" style="margin:10px 0">
+        <button class="btn sec" id="btn-csv-template">下载 CSV 模板</button>
+        <button class="btn sec" id="btn-csv-import">导入 CSV</button>
+        <button class="btn sec" id="btn-csv-export">导出 CSV</button>
+        <input type="file" id="csv-file" accept=".csv,text/csv" style="display:none">
+      </div>
+      <table id="hold-table"><thead><tr>
+        <th>代码</th><th>名称</th><th>类型</th><th class="num">份额</th><th class="num">成本</th>
+        <th class="num">现价</th><th class="num">市值</th><th class="num">盈亏</th><th>操作</th>
+      </tr></thead><tbody></tbody></table>
+      <div id="hold-empty" class="empty" style="display:none">还没有持仓，先添加一条或导入 CSV。</div>
+    </div>
+  </section>
+
+  <!-- ============ 数据与AI ============ -->
+  <section class="page" id="page-data">
+    <div class="panel">
+      <h2>导入真实数据（推荐）</h2>
+      <p class="hint">在本机运行 <code>sync_data.py</code>，把导出的 <code>market-data.json</code> 拖到下面。脚本使用 AKShare 拉取 A股行情、分红与基金净值，数据来自公开接口。</p>
+      <div class="drop" id="json-drop">把 market-data.json 拖到这里，或点击选择文件</div>
+      <input type="file" id="json-file" accept=".json,application/json" style="display:none">
+      <div id="json-info" class="hint" style="margin-top:10px"></div>
+    </div>
+    <div class="panel">
+      <h2>手动录入替代方案</h2>
+      <p>若暂时不跑脚本，可在「持仓管理」逐条填写现价与股息字段，功能可用，但基金体检需要净值序列，无法手动替代。</p>
+    </div>
+    <div class="panel">
+      <h2>AI 解读设置</h2>
+      <p class="hint">AI 只解读规则引擎算出的结构与数据，不直接给买卖点。密钥仅保存在本机浏览器。注意：从 <code>file://</code> 直接调用云 API 可能被浏览器 CORS 拦截，此时请用「复制提问」按钮，把提示词粘贴到任意 AI 对话。</p>
+      <div class="grid2">
+        <div class="field"><label>API 地址（OpenAI 兼容）</label><input id="ai-base" placeholder="https://api.deepseek.com/v1"></div>
+        <div class="field"><label>模型名</label><input id="ai-model" placeholder="deepseek-chat"></div>
+        <div class="field"><label>API Key</label><input id="ai-key" type="password" placeholder="sk-..."></div>
+      </div>
+      <div class="rowact">
+        <button class="btn" id="ai-ask">生成解读</button>
+        <button class="btn sec" id="ai-copy">复制提问</button>
+      </div>
+      <div id="ai-out" class="ai-out" style="margin-top:14px">尚无解读结果。</div>
+    </div>
+    <div class="panel">
+      <h2>当前数据导出</h2>
+      <p class="hint">包含全部持仓、指标与设置的 JSON 备份。</p>
+      <button class="btn sec" id="export-all">导出完整备份</button>
+    </div>
+  </section>
+
+  <div class="footer-note">
+    <strong>免责声明</strong>：以上内容基于公开数据和量化分析，仅供参考，不构成投资建议。市场有风险，投资需谨慎。任何投资决策应结合个人风险承受能力、资金状况和投资目标独立判断，必要时咨询持牌专业机构。过往表现不预示未来收益。
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+var KEY = "inv-desk-v1";
+var DEFAULT = { holdings:[], market:null, settings:{base:"",model:"",key:""} };
+var state = load();
+var activeTab = "overview";
+
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY);
+    if(!raw) return JSON.parse(JSON.stringify(DEFAULT));
+    var o = JSON.parse(raw);
+    o.holdings = o.holdings || [];
+    o.settings = o.settings || DEFAULT.settings;
+    return o;
+  }catch(e){ return JSON.parse(JSON.stringify(DEFAULT)); }
+}
+function save(){ localStorage.setItem(KEY, JSON.stringify(state)); }
+function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c];
+}); }
+function num(v,d){ var n=Number(v); return isFinite(n)?n.toFixed(d==null?2:d):"—"; }
+function pct(v){ var n=Number(v); return isFinite(n)?(n>0?"+":"")+n.toFixed(2)+"%":"—"; }
+function cls(v){ var n=Number(v); return n>0?"up":(n<0?"down":""); }
+function toast(msg){ var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show");
+  setTimeout(function(){t.classList.remove("show");},2200); }
+
+function getM(code){ return (state.market && state.market[code]) || {}; }
+function field(h,name,fallback){
+  var m=getM(h.code);
+  if(m[name]!=null) return m[name];
+  return h[name]!=null?h[name]:fallback;
+}
+
+/* ---------- 评分与指标 ---------- */
+function dividendScore(h){
+  var years=Number(field(h,"divYears",0));
+  var payout=Number(field(h,"payoutRatio",0));
+  var fcf=Number(field(h,"fcfCover",0));
+  var cyc=Number(field(h,"cyclical",0));
+  var pep=Number(field(h,"pePercentile",100));
+  var s1=years>=5?20:(years>=3?14:(years>=1?8:0));
+  var s2=(payout>=30&&payout<=70)?20:((payout>100||payout<20)?4:12);
+  var s3=fcf>=1.5?20:(fcf>=1?13:5);
+  var s4=cyc===1?8:18;
+  var s5=pep<=30?20:(pep<=70?12:4);
+  var total=s1+s2+s3+s4+s5;
+  var grade=total>=80?{t:"优秀",c:"good"}:total>=65?{t:"良好",c:"good"}:total>=50?{t:"观察",c:"warn"}:{t:"回避",c:"bad"};
+  return {total:total,parts:[s1,s2,s3,s4,s5],grade:grade};
+}
+
+function fundMetrics(nav){
+  if(!nav || nav.length<20) return null;
+  var arr=nav.slice().sort(function(a,b){return String(a.date).localeCompare(String(b.date));});
+  var rs=[];
+  for(var i=1;i<arr.length;i++){
+    var p=Number(arr[i-1].nav), c=Number(arr[i].nav);
+    if(p>0&&c>0) rs.push(c/p-1);
+  }
+  if(rs.length<20) return null;
+  var mean=rs.reduce(function(a,b){return a+b;},0)/rs.length;
+  var vr=rs.reduce(function(a,b){return a+(b-mean)*(b-mean);},0)/rs.length;
+  var vol=Math.sqrt(vr)*Math.sqrt(252);
+  var days=(new Date(arr[arr.length-1].date)-new Date(arr[0].date))/86400000;
+  var years=days>0?days/365:1;
+  var ann=Math.pow(Number(arr[arr.length-1].nav)/Number(arr[0].nav),1/years)-1;
+  var peak=-1e9,mdd=0;
+  arr.forEach(function(x){ var v=Number(x.nav); if(v>peak)peak=v; var dd=(peak-v)/peak; if(dd>mdd)mdd=dd; });
+  var sharpe=vol>0?(ann-0.02)/vol:0;
+  return {ann:ann,vol:vol,mdd:mdd,sharpe:sharpe,start:arr[0].date,end:arr[arr.length-1].date,n:arr.length};
+}
+
+/* ---------- SVG 图表 ---------- */
+function lineChart(nav,w,h){
+  if(!nav||nav.length<2) return '<div class="empty" style="padding:14px">净值点不足</div>';
+  var arr=nav.slice().sort(function(a,b){return String(a.date).localeCompare(String(b.date));});
+  var vals=arr.map(function(x){return Number(x.nav);}).filter(function(v){return isFinite(v);});
+  var lo=Math.min.apply(null,vals), hi=Math.max.apply(null,vals);
+  var rng=(hi-lo)||1, pad=18;
+  var pts=vals.map(function(v,i){
+    var x=pad+(i/(vals.length-1))*(w-pad*2);
+    var y=pad+(1-(v-lo)/rng)*(h-pad*2);
+    return x.toFixed(1)+","+y.toFixed(1);
+  }).join(" ");
+  var s='<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" role="img">';
+  s+='<title>净值走势</title>';
+  s+='<rect x="0" y="0" width="'+w+'" height="'+h+'" fill="#FBF9F4" stroke="#DAD4C6" stroke-width="0.5"/>';
+  s+='<polyline points="'+pts+'" fill="none" stroke="#B85C37" stroke-width="1.8"/>';
+  s+='<text x="'+pad+'" y="'+(h-4)+'" font-size="10" fill="#7C8B82">'+esc(arr[0].date)+'</text>';
+  s+='<text x="'+(w-pad)+'" y="'+(h-4)+'" text-anchor="end" font-size="10" fill="#7C8B82">'+esc(arr[arr.length-1].date)+'</text>';
+  s+='</svg>';
+  return s;
+}
+
+function donut(items){
+  var total=items.reduce(function(a,b){return a+b.value;},0);
+  if(total<=0) return '<div class="empty" style="padding:14px">暂无市值数据</div>';
+  var colors=["#20382F","#B85C37","#5C7A6B","#C9A227","#7C8B82","#9B6A55","#4A6156"];
+  var R=68,C=90,S=180;
+  var s='<svg viewBox="0 0 '+S+' '+S+'" width="'+S+'" height="'+S+'" role="img"><title>持仓占比</title>';
+  var acc=0;
+  items.forEach(function(it,i){
+    var frac=it.value/total, a0=acc*Math.PI*2-Math.PI/2, acc2=acc+frac, a1=acc2*Math.PI*2-Math.PI/2;
+    acc=acc2;
+    var large=frac>0.5?1:0;
+    var x0=C+R*Math.cos(a0), y0=C+R*Math.sin(a0), x1=C+R*Math.cos(a1), y1=C+R*Math.sin(a1);
+    var r=R*0.58;
+    var xi1=C+r*Math.cos(a1), yi1=C+r*Math.sin(a1), xi0=C+r*Math.cos(a0), yi0=C+r*Math.sin(a0);
+    var d="M"+x0.toFixed(2)+" "+y0.toFixed(2)+" A"+R+" "+R+" 0 "+large+" 1 "+x1.toFixed(2)+" "+y1.toFixed(2)+
+          " L"+xi1.toFixed(2)+" "+yi1.toFixed(2)+" A"+r+" "+r+" 0 "+large+" 0 "+xi0.toFixed(2)+" "+yi0.toFixed(2)+" Z";
+    s+='<path d="'+d+'" fill="'+colors[i%colors.length]+'" stroke="#FBF9F4" stroke-width="1.2"/>';
+  });
+  s+='</svg>';
+  return s;
+}
+
+/* ---------- 渲染 ---------- */
+function render(){
+  document.getElementById("status").textContent =
+    state.holdings.length+" 条持仓 · "+(state.market?"已导入行情":"未导入行情");
+  renderOverview(); renderDividend(); renderFund(); renderHoldings();
+  document.getElementById("ai-base").value=state.settings.base||"";
+  document.getElementById("ai-model").value=state.settings.model||"";
+  document.getElementById("ai-key").value=state.settings.key||"";
+}
+
+function renderOverview(){
+  var hs=state.holdings;
+  var mv=0,cost=0;
+  hs.forEach(function(h){ var p=Number(field(h,"price",0)); mv+=Number(h.shares)*p; cost+=Number(h.shares)*Number(h.cost); });
+  var pl=mv-cost;
+  var stocks=hs.filter(function(h){return h.type==="stock";}).length;
+  var funds=hs.length-stocks;
+  var maxW=0, byCode={};
+  hs.forEach(function(h){ var v=Number(h.shares)*Number(field(h,"price",0)); byCode[h.code]=(byCode[h.code]||0)+v; });
+  Object.keys(byCode).forEach(function(k){ if(mv>0&&byCode[k]/mv>maxW) maxW=byCode[k]/mv; });
+  document.getElementById("ov-cards").innerHTML=
+    card("持仓市值","¥"+num(mv,0),"共 "+hs.length+" 条")+
+    card("累计盈亏","¥"+num(pl,0),mv>0?pct(pl/mv*100)+" 收益率":"—",cls(pl))+
+    card("股票 / 基金",stocks+" / "+funds,"标的分散度")+
+    card("最大单一占比",num(maxW*100,1)+"%",maxW>0.25?"偏高，需关注":"尚在合理区间");
+  var items=Object.keys(byCode).map(function(k){return {name:k,value:byCode[k]};})
+    .sort(function(a,b){return b.value-a.value;});
+  document.getElementById("ov-donut").innerHTML=donut(items);
+  var alloc="";
+  items.slice(0,8).forEach(function(it){
+    var p=mv>0?it.value/mv*100:0;
+    alloc+='<div style="margin-bottom:7px"><div style="display:flex;justify-content:space-between;font-size:12px">'+
+      '<span>'+esc(it.name)+'</span><span>'+num(p,1)+'%</span></div><div class="bar"><i style="width:'+p.toFixed(1)+'%"></i></div></div>';
+  });
+  document.getElementById("ov-alloc").innerHTML=alloc||'<div class="muted">暂无数据</div>';
+  var issues=[];
+  if(hs.length>15) issues.push("持仓数量 "+hs.length+" 只，超过 15 只后个人投资者基本难以有效跟踪。");
+  if(maxW>0.25) issues.push("最大单一标的占比 "+num(maxW*100,1)+"%，单票风险过于集中。");
+  var sec={};
+  hs.forEach(function(h){ var k=h.sector||"未分类"; sec[k]=(sec[k]||0)+Number(h.shares)*Number(field(h,"price",0)); });
+  Object.keys(sec).forEach(function(k){
+    if(mv>0&&sec[k]/mv>0.4) issues.push("行业「"+k+"」占比 "+num(sec[k]/mv*100,1)+"%，超过 40% 警戒线。");
+  });
+  var noPrice=hs.filter(function(h){return !(Number(field(h,"price",0))>0);}).length;
+  if(noPrice>0) issues.push(noPrice+" 条持仓缺少现价，市值与盈亏被低估。");
+  document.getElementById("ov-issues").innerHTML=issues.length?
+    '<ul>'+issues.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>':
+    '<div class="muted">暂未发现结构性集中问题（基于已录入数据）。</div>';
+}
+function card(label,value,note,c){
+  return '<div class="card"><div class="label">'+esc(label)+'</div><div class="value '+(c||"")+'">'+
+    esc(value)+'</div><div class="note">'+esc(note||"")+'</div></div>';
+}
+
+function renderDividend(){
+  var rows="",n=0;
+  state.holdings.filter(function(h){return h.type==="stock";}).forEach(function(h){
+    var sc=dividendScore(h);
+    var dy=Number(field(h,"dividendYield",null));
+    if(!(dy>0) && !(Number(field(h,"divYears",0))>0)) return;
+    n++;
+    rows+='<tr><td><strong>'+esc(h.name||h.code)+'</strong><br><small>'+esc(h.code)+'</small></td>'+
+      '<td class="num">'+(dy>0?num(dy,2)+"%":"—")+'</td>'+
+      '<td class="num">'+num(field(h,"divYears",0),0)+' 年</td>'+
+      '<td class="num">'+num(field(h,"payoutRatio",0),0)+'%</td>'+
+      '<td class="num">'+num(field(h,"fcfCover",0),1)+'</td>'+
+      '<td class="num">'+num(field(h,"pePercentile",100),0)+'%</td>'+
+      '<td><div style="display:flex;align-items:center;gap:8px"><div class="bar" style="flex:1"><i style="width:'+sc.total+'%"></i></div><strong>'+sc.total+'</strong></div></td>'+
+      '<td><span class="tag '+sc.grade.c+'">'+sc.grade.t+'</span></td></tr>';
+  });
+  document.querySelector("#div-table tbody").innerHTML=rows;
+  document.getElementById("div-empty").style.display=n?"none":"block";
+}
+
+function renderFund(){
+  var box=document.getElementById("fund-list"), html="";
+  var funds=state.holdings.filter(function(h){return h.type==="fund";});
+  var m=null;
+  if(state.market){
+    Object.keys(state.market).forEach(function(k){
+      var e=state.market[k];
+      if(e&&e.navHistory&&e.navHistory.length>=20) m=k;
+    });
+  }
+  if(!funds.length && !m){ box.innerHTML='<div class="empty">暂无基金数据。</div>'; return; }
+  funds.forEach(function(h){
+    var e=getM(h.code), nav=e.navHistory, met=nav?fundMetrics(nav):null;
+    html+='<h3>'+esc(h.name||h.code)+' <small>'+esc(h.code)+'</small></h3>';
+    if(!met){
+      html+='<div class="hint">缺少至少 20 个净值点，无法计算回撤 / 波动 / 夏普。请通过 JSON 导入净值序列。</div>';
+      return;
+    }
+    var ddTag=met.mdd>0.3?"bad":met.mdd>0.15?"warn":"good";
+    var shTag=met.sharpe>1?"good":met.sharpe>0?"warn":"bad";
+    html+='<div class="cards" style="margin:10px 0">'+
+      card("区间年化",pct(met.ann*100),"截至 "+met.end,cls(met.ann))+
+      card("最大回撤","-"+num(met.mdd*100,1)+"%",met.n+" 个净值点")+
+      card("年化波动",num(met.vol*100,1)+"%","日收益标准差年化")+
+      card("夏普比率",num(met.sharpe,2),"无风险利率按 2%")+'</div>';
+    html+='<div class="chartbox">'+lineChart(nav,520,190)+
+      '<div><span class="tag '+ddTag+'">回撤'+num(met.mdd*100,0)+'%</span> '+
+      '<span class="tag '+shTag+'">夏普'+num(met.sharpe,2)+'</span>'+
+      '<p class="hint">观察要点：净值是否跌破前期平台、回撤是否超过自身历史极值、波动是否与您的持有期匹配。</p></div></div>';
+  });
+  box.innerHTML=html||'<div class="empty">暂无基金数据。</div>';
+}
+
+function renderHoldings(){
+  var rows="",mv=0;
+  state.holdings.forEach(function(h){
+    var p=Number(field(h,"price",0)), v=Number(h.shares)*p;
+    mv+=v;
+    var pl=(p-Number(h.cost))*Number(h.shares);
+    var plp=Number(h.cost)>0?(p/Number(h.cost)-1)*100:0;
+    rows+='<tr><td>'+esc(h.code)+'</td><td>'+esc(h.name)+'</td><td>'+(h.type==="fund"?"场外基金":"股票")+'</td>'+
+      '<td class="num">'+num(h.shares,2)+'</td><td class="num">'+num(h.cost,4)+'</td>'+
+      '<td class="num">'+num(p,4)+'</td><td class="num">'+num(v,0)+'</td>'+
+      '<td class="num '+cls(pl)+'">'+num(pl,0)+' ('+pct(plp)+')</td>'+
+      '<td><div class="rowact"><button class="mini" data-edit="'+h.id+'">编辑</button>'+
+      '<button class="mini" data-del="'+h.id+'">删除</button></div></td></tr>';
+  });
+  document.querySelector("#hold-table tbody").innerHTML=rows;
+  document.getElementById("hold-empty").style.display=state.holdings.length?"none":"block";
+}
+
+function calcPosition(){
+  var cap=Number(document.getElementById("p-capital").value)||0;
+  var risk=Number(document.getElementById("p-risk").value)||0;
+  var stop=Number(document.getElementById("p-stop").value)||0;
+  var unc=Number(document.getElementById("p-unc").value)||0.35;
+  var scap=Number(document.getElementById("p-scap").value)||0;
+  var scur=Number(document.getElementById("p-scur").value)||0;
+  if(!(cap>0&&risk>0&&stop>0)){ document.getElementById("p-result").innerHTML='<div class="hint">请填写有效的资金、风险预算与止损距离。</div>'; return; }
+  var loss=cap*risk/100;
+  var maxPos=loss/(stop/100);
+  var room=cap*Math.max(0,scap-scur)/100;
+  var ok=Math.min(maxPos,room);
+  var first=ok*unc;
+  var html='<div class="cards">'+
+    card("单笔风险预算","¥"+num(loss,0),"最多可亏账户 "+num(risk,1)+"%")+
+    card("可承受仓位","¥"+num(maxPos,0),"风险预算 ÷ 止损距离")+
+    card("行业剩余额度","¥"+num(room,0),"上限 "+num(scap,0)+"% − 当前 "+num(scur,0)+"%")+
+    card("建议首笔","¥"+num(first,0),num(unc*100,0)+"% 试错仓", "")+'</div>';
+  html+='<p class="hint">执行口径：首笔试错仓 '+num(first,0)+' 元；待原逻辑被强化、走势符合预期、量价配合后再考虑扩大到 '+num(ok,0)+' 元以内。'+
+    '压力测试：若开盘跳空或连续不利波动达到止损位，亏损约 '+num(loss,0)+' 元，确认这是您能接受的金额再执行。</p>';
+  document.getElementById("p-result").innerHTML=html;
+}
+
+var TRIGGERS=[
+  {t:"加仓",items:["原投资逻辑被新信息强化（业绩/分红/政策兑现），而非仅因价格上涨","价格走势符合预期，未跌破关键支撑","量价配合，放量上涨而非缩量拉升","行业与风格未因加仓而过度集中","不在已有浮盈基础上盲目加码"]},
+  {t:"减仓",items:["原逻辑被削弱或证伪","走势明显偏离预期，跌破止损位","出现更优替代标的","宏观/行业环境恶化","达到目标止盈位，可先卖出 1/3 回收成本"]},
+  {t:"禁止事项",items:["把仓位决策与方向判断混为一谈","没有止损位就重仓","用浮亏比例机械决定补仓（先重新审视逻辑）","3 只同行业股票叠加当作 3 笔独立仓位"]}
+];
+function renderTriggers(){
+  var h="";
+  TRIGGERS.forEach(function(g){
+    h+='<h3>'+g.t+'</h3>';
+    g.items.forEach(function(x){ h+='<label class="chk"><input type="checkbox"><span>'+esc(x)+'</span></label>'; });
+  });
+  document.getElementById("p-triggers").innerHTML=h;
+}
+
+/* ---------- CSV ---------- */
+var CSV_COLS=["code","name","type","shares","cost","price","sector","divYears","payoutRatio","fcfCover","pePercentile","cyclical"];
+function csvEscape(v){ var s=String(v==null?"":v); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }
+function parseCSV(text){
+  var rows=[],row=[],cur="",q=false;
+  for(var i=0;i<text.length;i++){
+    var c=text.charAt(i);
+    if(q){ if(c==='"'){ if(text.charAt(i+1)==='"'){cur+='"';i++;} else q=false; } else cur+=c; }
+    else { if(c==='"')q=true; else if(c===','){row.push(cur);cur="";} else if(c==='\n'){row.push(cur);rows.push(row);row=[];cur="";} else if(c!=='\r')cur+=c; }
+  }
+  if(cur||row.length){ row.push(cur); rows.push(row); }
+  return rows;
+}
+function exportCSV(){
+  var lines=[CSV_COLS.join(",")];
+  state.holdings.forEach(function(h){
+    lines.push(CSV_COLS.map(function(k){
+      var v=h[k]; if(k==="price") v=field(h,"price",0);
+      return csvEscape(v==null?"":v);
+    }).join(","));
+  });
+  dl(new Blob(["\ufeff"+lines.join("\n")],{type:"text/csv;charset=utf-8"}),"holdings.csv");
+}
+function importCSV(text){
+  var rows=parseCSV(text.trim());
+  if(rows.length<2){ toast("CSV 没有数据行"); return; }
+  var head=rows[0].map(function(x){return String(x).trim().toLowerCase();});
+  var idx={}; CSV_COLS.forEach(function(k){ idx[k]=head.indexOf(k); });
+  if(idx.code<0){ toast("缺少 code 列"); return; }
+  var added=0;
+  for(var i=1;i<rows.length;i++){
+    var r=rows[i]; if(!r[idx.code]) continue;
+    var o={id:uid()};
+    CSV_COLS.forEach(function(k){ o[k]=idx[k]>=0?String(r[idx[k]]||"").trim():""; });
+    o.shares=Number(o.shares)||0; o.cost=Number(o.cost)||0;
+    o.price=Number(o.price)||0; o.divYears=Number(o.divYears)||0;
+    o.payoutRatio=Number(o.payoutRatio)||0; o.fcfCover=Number(o.fcfCover)||0;
+    o.pePercentile=Number(o.pePercentile)||100; o.cyclical=Number(o.cyclical)||0;
+    if(o.type!=="fund")o.type="stock";
+    state.holdings.push(o); added++;
+  }
+  save(); render(); toast("已导入 "+added+" 条持仓");
+}
+function dl(blob,name){
+  var a=document.createElement("a"), u=URL.createObjectURL(blob);
+  a.href=u; a.download=name; document.body.appendChild(a); a.click();
+  document.body.removeChild(a); setTimeout(function(){URL.revokeObjectURL(u);},1000);
+}
+
+/* ---------- AI ---------- */
+function buildPrompt(){
+  var hs=state.holdings.map(function(h){
+    var sc=dividendScore(h);
+    var e=getM(h.code);
+    return {code:h.code,name:h.name,type:h.type,marketValue:Number(h.shares)*Number(field(h,"price",0)),
+      pnlPct:Number(h.cost)>0?(Number(field(h,"price",0))/Number(h.cost)-1)*100:null,
+      dividend:sc.total,dividendParts:sc.parts,pePercentile:field(h,"pePercentile",null),
+      nav:e&&e.navHistory?fundMetrics(e.navHistory):null};
+  });
+  return "你是一名严谨的投资研究助手。以下是一位个人投资者的本地持仓结构与量化指标（数据来自公开接口与本人录入）。\n"+
+    "要求：\n1. 只做结构诊断与风险提示，不要给出具体买入/卖出价位或买卖指令。\n"+
+    "2. 指出组合层面的结构性问题（集中度、行业重复暴露、票数过多、风格冲突）。\n"+
+    "3. 对股息评分低于50的标的说明是哪一个维度拖累。\n"+
+    "4. 对基金说明回撤/波动是否与长期持有匹配。\n"+
+    "5. 明确说明数据可能存在缺失或口径差异。\n\n"+
+    JSON.stringify(hs,null,2);
+}
+function aiCall(){
+  var base=(document.getElementById("ai-base").value||state.settings.base).trim();
+  var model=(document.getElementById("ai-model").value||state.settings.model).trim();
+  var key=(document.getElementById("ai-key").value||state.settings.key).trim();
+  state.settings.base=base; state.settings.model=model; state.settings.key=key; save();
+  if(!base||!key){ toast("请先填写 API 地址与密钥"); return; }
+  var out=document.getElementById("ai-out"); out.textContent="正在请求…";
+  fetch(base.replace(/\/$/,"")+"/chat/completions",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+    body:JSON.stringify({model:model||"deepseek-chat",temperature:0.3,messages:[
+      {role:"system",content:"你是严谨的投资研究助手，只做结构诊断与风险提示，不给买卖指令。"},
+      {role:"user",content:buildPrompt()}
+    ]})
+  }).then(function(r){ return r.json().then(function(j){
+    if(!r.ok) throw new Error(j.error&&j.error.message?j.error.message:("HTTP "+r.status));
+    out.textContent=(j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content)||JSON.stringify(j);
+  }); }).catch(function(e){
+    out.textContent="调用失败："+e.message+"\n\n可能是 file:// 下的浏览器 CORS 限制。请点击「复制提问」，把提示词粘贴到任意 AI 对话中获取解读。";
+  });
+}
+
+/* ---------- 事件绑定 ---------- */
+document.getElementById("tabs").addEventListener("click",function(e){
+  var b=e.target.closest("button[data-t]"); if(!b)return;
+  activeTab=b.dataset.t;
+  document.querySelectorAll("nav.tabs button").forEach(function(x){x.classList.toggle("active",x===b);});
+  document.querySelectorAll("section.page").forEach(function(x){x.classList.toggle("active",x.id==="page-"+activeTab);});
+});
+
+document.getElementById("f-add").addEventListener("click",function(){
+  var g=function(id){return document.getElementById(id).value.trim();};
+  var code=g("f-code"); if(!code){toast("请填写代码");return;}
+  var o={id:g("f-edit")||uid(),code:code,name:g("f-name")||code,type:g("f-type"),
+    shares:Number(g("f-shares"))||0,cost:Number(g("f-cost"))||0,price:Number(g("f-price"))||0,
+    sector:g("f-sector"),divYears:Number(g("f-dy"))||0,payoutRatio:Number(g("f-pr"))||0,
+    fcfCover:Number(g("f-fcf"))||0,pePercentile:Number(g("f-pep"))||100,cyclical:Number(g("f-cyc"))||0};
+  if(g("f-edit")){
+    var i=state.holdings.findIndex(function(x){return x.id===g("f-edit");});
+    if(i>=0)state.holdings[i]=o;
+  } else state.holdings.push(o);
+  save(); render(); clearForm(); toast("已保存");
+});
+function clearForm(){
+  ["f-code","f-name","f-shares","f-cost","f-price","f-sector","f-dy","f-pr","f-fcf","f-pep"].forEach(function(id){
+    document.getElementById(id).value="";
+  });
+  document.getElementById("f-edit").value="";
+}
+document.getElementById("f-reset").addEventListener("click",clearForm);
+document.getElementById("hold-table").addEventListener("click",function(e){
+  var ed=e.target.getAttribute("data-edit"), de=e.target.getAttribute("data-del");
+  if(ed){
+    var h=state.holdings.find(function(x){return x.id===ed;}); if(!h)return;
+    document.getElementById("f-edit").value=h.id;
+    document.getElementById("f-code").value=h.code||"";
+    document.getElementById("f-name").value=h.name||"";
+    document.getElementById("f-type").value=h.type||"stock";
+    document.getElementById("f-shares").value=h.shares||0;
+    document.getElementById("f-cost").value=h.cost||0;
+    document.getElementById("f-price").value=field(h,"price",0);
+    document.getElementById("f-sector").value=h.sector||"";
+    document.getElementById("f-dy").value=field(h,"divYears",0);
+    document.getElementById("f-pr").value=field(h,"payoutRatio",0);
+    document.getElementById("f-fcf").value=field(h,"fcfCover",0);
+    document.getElementById("f-pep").value=field(h,"pePercentile",100);
+    document.getElementById("f-cyc").value=String(field(h,"cyclical",0));
+    toast("已载入编辑，修改后点保存");
+  }
+  if(de){
+    state.holdings=state.holdings.filter(function(x){return x.id!==de;});
+    save(); render(); toast("已删除");
+  }
+});
+document.getElementById("btn-csv-template").addEventListener("click",function(){
+  var sample=[CSV_COLS.join(","),
+    "000000,示例标的（请替换）,stock,1000,10.00,11.00,示例行业,5,40,1.8,25,0"];
+  dl(new Blob(["\ufeff"+sample.join("\n")],{type:"text/csv;charset=utf-8"}),"holdings-template.csv");
+});
+document.getElementById("btn-csv-export").addEventListener("click",exportCSV);
+document.getElementById("btn-csv-import").addEventListener("click",function(){document.getElementById("csv-file").click();});
+document.getElementById("csv-file").addEventListener("change",function(e){
+  var f=e.target.files[0]; if(!f)return;
+  var r=new FileReader(); r.onload=function(){importCSV(String(r.result));}; r.readAsText(f,"UTF-8");
+  e.target.value="";
+});
+document.getElementById("p-calc").addEventListener("click",calcPosition);
+document.getElementById("ai-ask").addEventListener("click",aiCall);
+document.getElementById("ai-copy").addEventListener("click",function(){
+  var t=buildPrompt();
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(function(){toast("提问已复制");},function(){fallbackCopy(t);});
+  } else fallbackCopy(t);
+});
+function fallbackCopy(t){
+  var ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta);
+  ta.select(); try{document.execCommand("copy");toast("提问已复制");}catch(e){toast("复制失败，请手动选择");}
+  document.body.removeChild(ta);
+}
+document.getElementById("export-all").addEventListener("click",function(){
+  dl(new Blob([JSON.stringify(state,null,2)],{type:"application/json"}),"investment-desk-backup.json");
+});
+
+function loadJSONFile(file){
+  var r=new FileReader();
+  r.onload=function(){
+    try{
+      var j=JSON.parse(String(r.result));
+      var n=Object.keys(j).length;
+      state.market=j;
+      if(j.meta&&j.meta.generatedAt) document.getElementById("json-info").textContent=
+        "已载入 "+n+" 个标的 · 数据时点 "+j.meta.generatedAt;
+      else document.getElementById("json-info").textContent="已载入 "+n+" 个标的";
+      save(); render(); toast("行情数据已导入");
+    }catch(e){ toast("JSON 解析失败："+e.message); }
+  };
+  r.readAsText(file,"UTF-8");
+}
+document.getElementById("json-drop").addEventListener("click",function(){document.getElementById("json-file").click();});
+document.getElementById("json-file").addEventListener("change",function(e){
+  if(e.target.files[0])loadJSONFile(e.target.files[0]); e.target.value="";
+});
+var drop=document.getElementById("json-drop");
+["dragenter","dragover"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("over");});});
+["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("over");});});
+drop.addEventListener("drop",function(e){ if(e.dataTransfer.files[0])loadJSONFile(e.dataTransfer.files[0]); });
+
+render(); renderTriggers(); calcPosition();
+</script>
+</body>
+</html>

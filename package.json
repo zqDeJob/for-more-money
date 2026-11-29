@@ -1,0 +1,25 @@
+{
+  "name": "for-more-money",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "离线个人投资工作台 · Vue3 + Vite",
+  "scripts": {
+    "dev": "vite --open /app.html",
+    "build": "vite build && node scripts/publish.mjs",
+    "preview": "vite preview",
+    "check:data": "node scripts/check-data.mjs",
+    "init:data": "node scripts/init-data.mjs",
+    "release": "node scripts/release.mjs",
+    "archive": "node scripts/generate-daily-archive.mjs",
+    "verify": "npm run check:data && npm run build"
+  },
+  "dependencies": {
+    "vue": "^3.5.13"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.0.1",
+    "vite": "^7.1.0",
+    "vite-plugin-singlefile": "^2.3.4"
+  }
+}
