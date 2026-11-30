@@ -41,7 +41,7 @@ jobs:
           mkdir -p _site
           cp index.html favicon.svg _site/
           touch _site/.nojekyll
-          for d in 投资资讯台 红利日报 基金配置台 大盘云图 关于; do cp -r "$d" _site/; done
+          for d in 投资资讯台 红利日报 基金配置台 大盘云图 关于 黄金之家; do cp -r "$d" _site/; done
 
       - name: 配置 Pages
         uses: actions/configure-pages@v5

@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref, watch } from 'vue'
 import MarketMap from '../components/MarketMap.vue'
+import GoldHome from '../components/GoldHome.vue'
 
 const props = defineProps({
   data: { type: Object, default: () => ({}) },
@@ -12,11 +13,12 @@ const tabs = [
   { key: 'home', label: '红利总览' },
   { key: 'history', label: '股息历史' },
   { key: 'map', label: '大盘云图' },
-  { key: 'info', label: '股票资讯' }
+  { key: 'info', label: '股票资讯' },
+  { key: 'gold', label: '黄金之家' }
 ]
 
-// 本页 tab：红利总览 / 股息历史 / 大盘云图 / 股票资讯；旧 key 回落到总览
-const VALID_TABS = ['home', 'history', 'map', 'info']
+// 本页 tab：红利总览 / 股息历史 / 大盘云图 / 股票资讯 / 黄金之家；旧 key 回落到总览
+const VALID_TABS = ['home', 'history', 'map', 'info', 'gold']
 const activeTab = ref(VALID_TABS.includes(props.tab) ? props.tab : 'home')
 watch(() => props.tab, (v) => { activeTab.value = VALID_TABS.includes(v) ? v : 'home' })
 
@@ -24,6 +26,10 @@ function switchTab(key) {
   activeTab.value = key
   emit('navigate', 'dividend.' + key)
 }
+
+const head = computed(() => activeTab.value === 'gold'
+  ? { kicker: 'GOLD HOME · 黄金之家', title: '黄金 · 行情与历史', desc: '国际 / 国内金价 · 现货金近一年走势 · 区间统计 · 操作建议' }
+  : { kicker: 'STOCK CENTER · 股票中心', title: '八只红利资产 · 股息分析', desc: '招商银行 · 中国移动 · 中国神华 · 中国平安 · 长江电力 · 中国海油 · 格力电器 · 美的集团' })
 
 // 全部数据来自 props.data.dividend（window.DIVIDEND_HISTORY）
 const dividend = computed(() => (props.data && props.data.dividend) || {})
@@ -153,14 +159,15 @@ function relatedNames(x) {
 
 // —— 大盘云图：stocklibs 盘面 / 板块抓取快照（window.MAP_DATA）——
 const mapData = computed(() => (props.data && props.data.mapData) || {})
+const goldData = computed(() => (props.data && props.data.gold) || {})
 </script>
 
 <template>
 <section>
   <div class="page-head">
-    <div class="kicker">STOCK CENTER · 股票中心</div>
-    <h2>八只红利资产 · 股息分析</h2>
-    <div class="desc">招商银行 · 中国移动 · 中国神华 · 中国平安 · 长江电力 · 中国海油 · 格力电器 · 美的集团</div>
+    <div class="kicker">{{ head.kicker }}</div>
+    <h2>{{ head.title }}</h2>
+    <div class="desc">{{ head.desc }}</div>
   </div>
 
   <div class="tabs">
@@ -275,6 +282,11 @@ const mapData = computed(() => (props.data && props.data.mapData) || {})
         <span v-if="x.url" class="ic-go" aria-hidden="true">↗</span>
       </a>
     </div>
+  </template>
+
+  <!-- ============ 黄金之家：离线黄金快照（window.GOLD_DATA） ============ -->
+  <template v-else-if="activeTab === 'gold'">
+    <GoldHome :data="goldData" />
   </template>
 
   <!-- ============ 股息历史 ============ -->

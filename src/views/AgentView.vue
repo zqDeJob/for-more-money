@@ -29,7 +29,8 @@ const contracts = [
   { path: '红利日报/data/股息历史.js', global: 'DIVIDEND_HISTORY', desc: '八只红利股每日快照与买入锚点', fields: 'records[]', by: '红利日报' },
   { path: '基金配置台/data/基金数据.js', global: 'FUND_DATA', desc: '六板块现状建议、加减仓榜（主力口径各 TOP 30）、资金流转', fields: 'meta / sectors[] / ranks{add[30],reduce[30]} / transfer[] / notes[]', by: '基金配置台' },
   { path: '关于/data/站点数据.js', global: 'SITE_INFO', desc: '关于页统计、四步流水线与维护者信息', fields: 'hero / stats[] / steps[] / maintainer / disclaimer', by: '手工维护' },
-  { path: '大盘云图/data/云图数据.js', global: 'MAP_DATA', desc: '大盘云图快照：指数 / 涨跌分布 / 三类板块', fields: 'version / meta{marketDate,fetchedAt} / indices[] / breadth / groups[]（items 含 amountYi）', by: '抓取快照 · 手工' }
+  { path: '大盘云图/data/云图数据.js', global: 'MAP_DATA', desc: '大盘云图快照：指数 / 涨跌分布 / 三类板块', fields: 'version / meta{marketDate,fetchedAt} / indices[] / breadth / groups[]（items 含 amountYi）', by: '抓取快照 · 手工' },
+  { path: '黄金之家/data/黄金数据.js', global: 'GOLD_DATA', desc: '黄金之家快照：多品种报价 / 近一年收盘 / 区间统计 / 事件 / 黄金 ETF / 建议', fields: 'version / meta / quotes[] / history{series[]} / stats / events[] / etfs[] / advice', by: '抓取快照 · 手工' }
 ]
 
 const FILE_CODE = `// 在 Node 里离线读取任意数据文件（不需要浏览器、不需要联网）
@@ -75,10 +76,11 @@ const PROMPT = `你是「个人投资工作台」的协作 Agent，请按以下�
 - FUND_DATA        → 基金配置台/data/基金数据.js   （sectors[] / ranks / transfer[] / notes[]）
 - SITE_INFO        → 关于/data/站点数据.js         （hero / stats / steps / maintainer / disclaimer）
 - MAP_DATA         → 大盘云图/data/云图数据.js     （meta / indices[] / breadth / groups[]，板块云图抓取快照）
+- GOLD_DATA        → 黄金之家/data/黄金数据.js     （meta / quotes[] / history.series[] / stats / events[] / etfs[] / advice，黄金行情离线快照）
 Node 里可用 vm.runInNewContext(fs.readFileSync(path,'utf8'), { window:{} }) 离线读取。
 
 【能做什么】
-回答热点榜 / AI 日报 / 基金板块 / 红利股 / 大盘云图相关问题，复盘评分与口径，生成摘要，协助写新的数据快照或页面。大盘云图是抓取快照，不是实时行情，不要按实时数据解读。
+回答热点榜 / AI 日报 / 基金板块 / 红利股 / 大盘云图 / 黄金行情相关问题，复盘评分与口径，生成摘要，协助写新的数据快照或页面。大盘云图与黄金之家都是抓取快照，不是实时行情，不要按实时数据解读。
 
 【硬约束】
 1. 只读为主；写入时只改自己的数据文件，不要覆盖其他组的数据文件。
@@ -99,7 +101,7 @@ const MANIFEST = `# 个人投资工作台 · 给大模型的极简说明（llms.
 
 - 项目：个人投资研究工作台
 - 入口：根目录 index.html（file:// 双击即开）
-- 数据：6 个 window.* 的 .js 文件 —— NEWS_DATA / DAILY_HISTORY / DIVIDEND_HISTORY / FUND_DATA / SITE_INFO / MAP_DATA
+- 数据：7 个 window.* 的 .js 文件 —— NEWS_DATA / DAILY_HISTORY / DIVIDEND_HISTORY / FUND_DATA / SITE_INFO / MAP_DATA / GOLD_DATA
 - 读法：Node 里 vm.runInNewContext(fs.readFileSync(path,'utf8'), { window:{} }) 取 window.XXX
 - 更新：各组数据写入各自的文件；大盘云图为手工抓取快照；数据更新无需重新构建
 - 约束：不联网、不写持仓、不编造数据、写完 npm run check:data、A 股红涨绿跌
@@ -109,7 +111,7 @@ const MANIFEST = `# 个人投资工作台 · 给大模型的极简说明（llms.
 - 热点榜：3 个 tab —— 热点榜（10 张统一卡片 + 图例 / 热度算法）、今日精选（双次评分过门槛的精选列表）、全部资讯（时间树）
 - AI 日报：往期归档 + 三段式决策日报
 - 基金市场：六板块现状与建议
-- 股票中心：八只标的全景卡片 + 股息历史 + 大盘云图（板块 treemap 快照）+ 股票资讯（收集到的资讯卡片）
+- 股票中心：八只标的全景卡片 + 股息历史 + 大盘云图（板块 treemap 快照）+ 股票资讯（收集到的资讯卡片）+ 黄金之家（报价 / 近一年走势 / 区间统计 / 建议）
 - Agent 接入 / 关于 / 更新日志 / 数据来源与评分`
 
 function copyText(text, e) {
@@ -148,7 +150,7 @@ function copyText(text, e) {
 
   <div class="chips">
     <span class="chip"><i></i>本地离线 · 匿名只读</span>
-    <span class="chip">数据契约 v1 · 6 个 window.* 文件</span>
+    <span class="chip">数据契约 v1 · 7 个 window.* 文件</span>
     <span class="chip">无需 API Key · 无需联网</span>
     <span class="chip">不保存持仓</span>
   </div>
@@ -171,7 +173,7 @@ function copyText(text, e) {
   <section class="panel card">
     <!-- ① 本地文件 -->
     <template v-if="tab === 'files'">
-      <h3 class="ag-sec">数据契约 · 6 个 <code>window.*</code> 文件</h3>
+      <h3 class="ag-sec">数据契约 · 7 个 <code>window.*</code> 文件</h3>
       <div class="table-wrap">
         <table class="contract">
           <thead><tr><th>文件</th><th>全局名</th><th>内容</th><th>主要字段</th><th>更新</th></tr></thead>
@@ -229,7 +231,7 @@ function copyText(text, e) {
       <ul class="res">
         <li><a href="./AGENTS.md" target="_blank" rel="noopener">AGENTS.md ↗</a><span>完整机器可读契约（项目根目录）</span></li>
         <li><a href="./README.md" target="_blank" rel="noopener">README.md ↗</a><span>人类完整说明与目录速查</span></li>
-        <li><code>src/utils/data.js</code><span>运行时加载 6 个数据文件的入口</span></li>
+        <li><code>src/utils/data.js</code><span>运行时加载 7 个数据文件的入口</span></li>
         <li><code>大盘云图/data/云图数据.js</code><span>大盘云图板块快照（指数 / 涨跌分布 / 三类板块）</span></li>
         <li><code>关于/data/站点数据.js</code><span>流水线、统计与维护者信息</span></li>
       </ul>

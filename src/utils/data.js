@@ -19,7 +19,8 @@ export async function loadWorkspaceData() {
     { key: 'dividend', src: './红利日报/data/股息历史.js', global: 'DIVIDEND_HISTORY' },
     { key: 'mapData', src: './大盘云图/data/云图数据.js', global: 'MAP_DATA' },
     { key: 'fund', src: './基金配置台/data/基金数据.js', global: 'FUND_DATA' },
-    { key: 'site', src: './关于/data/站点数据.js', global: 'SITE_INFO' }
+    { key: 'site', src: './关于/data/站点数据.js', global: 'SITE_INFO' },
+    { key: 'gold', src: './黄金之家/data/黄金数据.js', global: 'GOLD_DATA' }
   ]
   const result = { errors: [] }
   await Promise.all(files.map(async (f) => {

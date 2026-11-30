@@ -25,8 +25,11 @@
 | `基金配置台/data/基金数据.js` | `FUND_DATA` | `version / meta / sectors[] / ranks{add,reduce} / transfer[] / notes[]` | 基金配置台 |
 | `关于/data/站点数据.js` | `SITE_INFO` | `version / updated / hero / stats[] / steps[] / maintainer / disclaimer` | 手工维护 |
 | `大盘云图/data/云图数据.js` | `MAP_DATA` | `version / meta{marketDate,fetchedAt,apiRefreshed,note} / indices[] / breadth{markets[],sectors[],total} / groups[]（industry/concept/region，items 按 amountYi 降序）` | 抓取快照 · 手工 |
+| `黄金之家/data/黄金数据.js` | `GOLD_DATA` | `version / meta{date,quoteTime,source,unit,notes} / quotes[] / history{symbol,series[]} / stats / events[] / etfs[] / advice` | 抓取快照 · 手工 |
 
 注：`MAP_DATA` 是离线抓取快照、非实时行情，必须带 `meta.fetchedAt`（云图另带 `meta.marketDate` 收盘截面日期）。`MAP_DATA.groups[].items` 只纳入最新交易日且有成交额的板块（陈旧截面或无成交额的条目数量记录在 `excluded`）；矩形面积按成交额、颜色按涨跌幅。历史统计不代表未来，不构成投资建议。
+
+`GOLD_DATA` 同为离线抓取快照、非实时行情：报价与近一年收盘序列来自公开贵金属行情；区间分位按 `(现价 − 区间低) / (区间高 − 区间低) × 100` 计算，均线为 MA5 / MA20 / MA60。建议为基于区间位置与均线的规则化推演，不构成投资建议。
 
 可选文件 `关于/data/版本记录.js`（`window.RELEASES`）：本地维护的版本发布记录，一条记录对应一个版本，字段为 `version / date / kind / title / items[]`，按版本号倒序。用 `npm run release` 追加；缺失或为空数组时，更新日志页显示「暂无内容」。该文件不参与页面主数据加载。
 
@@ -96,9 +99,11 @@ src/App.vue                 导航与视图切换
 src/components/Sidebar.vue  侧栏、主题 popover、导出
 src/components/FeaturedFeed.vue  今日精选列表组件
 src/components/MarketMap.vue  大盘云图 treemap 组件
-src/utils/data.js           运行时加载 6 个数据文件
+src/components/GoldHome.vue   黄金之家视图（报价 / 走势 / 统计 / 建议）
+src/utils/data.js           运行时加载 7 个数据文件
 src/views/*.vue             各页面（含 AgentView.vue 接入页）
 大盘云图/data/云图数据.js     大盘云图板块快照（MAP_DATA）
+黄金之家/data/黄金数据.js     黄金行情与历史快照（GOLD_DATA）
 关于/data/站点数据.js         关于页统计与流水线（SITE_INFO）
 关于/data/版本记录.js         本地版本发布记录（RELEASES）
 docs/screenshots/           README 界面截图
@@ -107,4 +112,4 @@ README.md                   完整人类说明
 
 ## 7. 给对话式 Agent 的最短提示
 
-> 读 `AGENTS.md`，按「数据契约」读取本地 6 个 `window.*` 数据文件回答投资工作台相关问题；只读、不联网、不写持仓，不编造行情。大盘云图是抓取快照，不是实时数据。
+> 读 `AGENTS.md`，按「数据契约」读取本地 7 个 `window.*` 数据文件回答投资工作台相关问题；只读、不联网、不写持仓，不编造行情。大盘云图与黄金之家是抓取快照，不是实时数据。
