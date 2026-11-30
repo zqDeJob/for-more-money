@@ -220,7 +220,7 @@ const advice = computed(() => {
   <div class="page-head">
     <div class="kicker">DAILY · 决策日报</div>
     <h2>AI 决策日报</h2>
-    <div class="desc">股票行情与加减仓 → 基金加减仓 → 今日新闻 → 明日建议 · 共 {{ issues.length }} 期</div>
+    <div class="desc">明日建议 → 股票行情与加减仓 → 基金加减仓 → 今日新闻 · 共 {{ issues.length }} 期</div>
   </div>
 
   <!-- 期数 + 上/下期 -->
@@ -281,6 +281,39 @@ const advice = computed(() => {
       <p v-if="current.introduction" class="intro">{{ current.introduction }}</p>
     </div>
 
+    <!-- ① 明日建议 -->
+    <div class="block adv-block">
+      <div class="bhead">
+        <span class="bno">01</span><h4>明日建议 · 买什么</h4>
+        <span v-if="advice.dateLabel" class="adv-date">{{ advice.dateLabel }}</span>
+      </div>
+      <div v-if="advice.empty" class="empty">该期未留存行情与资金快照，暂无明日建议。</div>
+      <template v-else>
+        <p class="adv-lead">{{ advice.lead }}</p>
+        <div v-if="advice.picks.length" class="adv-picks">
+          <div v-for="(p, i) in advice.picks" :key="p.kind + p.code + i" class="adv-pick">
+            <span class="adv-tag">{{ p.tag }}</span>
+            <div class="adv-pick-main">
+              <div class="adv-name">{{ p.name }}<small v-if="p.code">{{ p.code }}</small></div>
+              <div class="adv-why">{{ p.why }}</div>
+              <div v-if="p.extra" class="adv-extra">{{ p.extra }}</div>
+            </div>
+          </div>
+        </div>
+        <div v-if="advice.main" class="adv-main">
+          <span class="adv-main-label">资金主线 · 观察</span>
+          <b>{{ advice.main.name }}</b><small>{{ advice.main.code }}</small>
+          <span class="adv-flow" :class="flowCls(advice.main.flow)">净流入 {{ num(advice.main.flow, 2) }} 亿</span>
+          <span class="adv-warn">{{ advice.main.warn }}</span>
+        </div>
+        <div v-if="advice.avoid.length" class="adv-avoid">
+          <span class="adv-avoid-label">暂避</span>
+          <span v-for="(a, i) in advice.avoid" :key="a.code + i" class="adv-chip">{{ a.name }}<small> · {{ a.why }}</small></span>
+        </div>
+        <p class="adv-caveat">{{ advice.caveat }}</p>
+      </template>
+    </div>
+
     <div v-if="headline" class="headline">
       <span class="hl-label">头条</span>
       <a v-if="headline.url" :href="headline.url" target="_blank" rel="noopener"><b>{{ headline.title }}</b></a>
@@ -289,9 +322,9 @@ const advice = computed(() => {
       <span class="muted small">{{ srcName(headline.sourceId) }} · {{ headline.date }} {{ headline.time }}</span>
     </div>
 
-    <!-- ① 持仓股票：行情与加减仓判断 -->
+    <!-- ② 持仓股票 · 行情与加减仓判断 -->
     <div class="block">
-      <div class="bhead"><span class="bno">01</span><h4>持仓股票 · 行情与加 / 减仓判断</h4></div>
+      <div class="bhead"><span class="bno">02</span><h4>持仓股票 · 行情与加 / 减仓判断</h4></div>
       <p class="bsub">行情口径 {{ current.marketDate || '—' }}（{{ current.marketStatus || '—' }}）· {{ current.stocks ? current.stocks.length : 0 }} 只跟踪标的；按 PB 历史分位粗判：＜30% 安全边际较高，＞70% 偏贵；仅为规则提示，需结合分红与盈利趋势复核。</p>
       <div v-if="stockActions.length" class="table-wrap">
         <table class="mkt merged">
@@ -321,9 +354,9 @@ const advice = computed(() => {
       <div v-else class="empty">该期未留存股票行情快照（回溯归档只保留资讯条目）。</div>
     </div>
 
-    <!-- ③ 基金 -->
+    <!-- ③ 基金六板块 · 加 / 减仓 -->
     <div class="block">
-      <div class="bhead"><span class="bno">02</span><h4>基金六板块 · 加 / 减仓</h4></div>
+      <div class="bhead"><span class="bno">03</span><h4>基金六板块 · 加 / 减仓</h4></div>
       <p class="bsub">按 ETF 资金流向与估值给出建议，含触发条件与失效条件。</p>
       <div v-if="funds.length" class="fund-grid">
         <div v-for="f in funds" :key="f.key" class="fund">
@@ -358,9 +391,9 @@ const advice = computed(() => {
       </button>
     </div>
 
-    <!-- ③ 今日新闻 -->
+    <!-- ④ 今日新闻 -->
     <div class="block">
-      <div class="bhead"><span class="bno">03</span><h4>今日新闻</h4></div>
+      <div class="bhead"><span class="bno">04</span><h4>今日新闻</h4></div>
       <p class="bsub">只从已入选资料编排，报过的事件仅在有新进展时跟进；不重写事实。</p>
       <div v-if="highlights.length" class="hl-list">
         <div v-for="h in highlights" :key="h.id" class="hl">
@@ -389,39 +422,6 @@ const advice = computed(() => {
         </ul>
       </div>
       <p v-if="current.note" class="muted small">{{ current.note }}</p>
-    </div>
-
-    <!-- ④ 明日建议 -->
-    <div class="block adv-block">
-      <div class="bhead">
-        <span class="bno">04</span><h4>明日建议 · 买什么</h4>
-        <span v-if="advice.dateLabel" class="adv-date">{{ advice.dateLabel }}</span>
-      </div>
-      <div v-if="advice.empty" class="empty">该期未留存行情与资金快照，暂无明日建议。</div>
-      <template v-else>
-        <p class="adv-lead">{{ advice.lead }}</p>
-        <div v-if="advice.picks.length" class="adv-picks">
-          <div v-for="(p, i) in advice.picks" :key="p.kind + p.code + i" class="adv-pick">
-            <span class="adv-tag">{{ p.tag }}</span>
-            <div class="adv-pick-main">
-              <div class="adv-name">{{ p.name }}<small v-if="p.code">{{ p.code }}</small></div>
-              <div class="adv-why">{{ p.why }}</div>
-              <div v-if="p.extra" class="adv-extra">{{ p.extra }}</div>
-            </div>
-          </div>
-        </div>
-        <div v-if="advice.main" class="adv-main">
-          <span class="adv-main-label">资金主线 · 观察</span>
-          <b>{{ advice.main.name }}</b><small>{{ advice.main.code }}</small>
-          <span class="adv-flow" :class="flowCls(advice.main.flow)">净流入 {{ num(advice.main.flow, 2) }} 亿</span>
-          <span class="adv-warn">{{ advice.main.warn }}</span>
-        </div>
-        <div v-if="advice.avoid.length" class="adv-avoid">
-          <span class="adv-avoid-label">暂避</span>
-          <span v-for="(a, i) in advice.avoid" :key="a.code + i" class="adv-chip">{{ a.name }}<small> · {{ a.why }}</small></span>
-        </div>
-        <p class="adv-caveat">{{ advice.caveat }}</p>
-      </template>
     </div>
   </div>
 
@@ -524,7 +524,7 @@ table.mkt.merged td .act{margin-left:0}
 .briefs{margin:0;padding-left:18px;font-size:11.5px;color:var(--muted);line-height:1.9}
 .briefs a:hover{color:var(--accent)}
 .foot-links{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
-.adv-block{border-top:2px solid var(--accent);margin-top:24px;padding-top:18px}
+.adv-block{border-top:0;margin-top:0;padding-top:2px}
 .adv-date{margin-left:auto;font-size:11px;color:var(--muted);font-weight:600}
 .adv-lead{background:var(--accent-soft);border-left:3px solid var(--accent);padding:12px 15px;border-radius:var(--radius-control);font-size:13px;line-height:1.9;color:var(--ink-2);margin:12px 0}
 .adv-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;grid-auto-rows:1fr}
