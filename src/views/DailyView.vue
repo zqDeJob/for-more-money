@@ -137,6 +137,10 @@ const briefs = computed(() => (current.value.briefs || []).map(itemById).filter(
 const funds = computed(() => current.value.funds || [])
 function toneCls(t) { return t === 'pos' ? 'add' : t === 'neg' ? 'cut' : 'hold' }
 const ranks = computed(() => current.value.fundRanks || { add: [], reduce: [] })
+const rankExpanded = ref(false)
+const rankLimit = computed(() => rankExpanded.value ? 30 : 10)
+function flowCls(v) { const n = Number(v); return n > 0 ? 'up' : n < 0 ? 'down' : '' }
+function chgCls(v) { const n = parseFloat(String(v).replace('%', '')); return n > 0 ? 'up' : n < 0 ? 'down' : '' }
 </script>
 
 <template>
@@ -258,9 +262,28 @@ const ranks = computed(() => current.value.fundRanks || { add: [], reduce: [] })
       </div>
       <div v-else class="empty">该期未留存基金板块快照。</div>
       <div v-if="(ranks.add || []).length || (ranks.reduce || []).length" class="rank-row">
-        <div class="rank-box"><b>本日加仓榜</b><span v-for="(r, i) in (ranks.add || []).slice(0, 3)" :key="i">{{ r.name || r.code || r }}</span></div>
-        <div class="rank-box"><b>本日减仓榜</b><span v-for="(r, i) in (ranks.reduce || []).slice(0, 3)" :key="i">{{ r.name || r.code || r }}</span></div>
+        <div class="rank-box">
+          <div class="rk-head"><b>本日加仓榜</b><span>主力净流入 · 共 {{ (ranks.add || []).length }} 条</span></div>
+          <div v-for="(r, i) in (ranks.add || []).slice(0, rankLimit)" :key="r.code || i" class="rk-row">
+            <span class="rk-no">{{ i + 1 }}</span>
+            <span class="rk-name"><b>{{ r.name || r.code || '—' }}</b><small>{{ r.code || '' }}</small></span>
+            <span class="rk-num"><b :class="flowCls(r.flow)">{{ num(r.flow, 2) }}</b><small :class="chgCls(r.change)">{{ r.change || '—' }}</small></span>
+          </div>
+          <div v-if="!(ranks.add || []).length" class="rk-none">暂无数据</div>
+        </div>
+        <div class="rank-box">
+          <div class="rk-head"><b>本日减仓榜</b><span>主力净流出 · 共 {{ (ranks.reduce || []).length }} 条</span></div>
+          <div v-for="(r, i) in (ranks.reduce || []).slice(0, rankLimit)" :key="r.code || i" class="rk-row">
+            <span class="rk-no">{{ i + 1 }}</span>
+            <span class="rk-name"><b>{{ r.name || r.code || '—' }}</b><small>{{ r.code || '' }}</small></span>
+            <span class="rk-num"><b :class="flowCls(r.flow)">{{ num(r.flow, 2) }}</b><small :class="chgCls(r.change)">{{ r.change || '—' }}</small></span>
+          </div>
+          <div v-if="!(ranks.reduce || []).length" class="rk-none">暂无数据</div>
+        </div>
       </div>
+      <button v-if="(ranks.add || []).length > 10 || (ranks.reduce || []).length > 10" class="rk-toggle" @click="rankExpanded = !rankExpanded">
+        {{ rankExpanded ? '收起' : '展开全部（加仓 ' + (ranks.add || []).length + ' · 减仓 ' + (ranks.reduce || []).length + '）' }}
+      </button>
     </div>
 
     <!-- ③ 今日新闻 -->
@@ -372,9 +395,22 @@ table.mkt.merged td .act{margin-left:0}
 .fund .ft{color:var(--accent);font-weight:700;margin-bottom:4px}
 .fund .fr{color:var(--muted);font-size:11px;margin-top:5px}
 .rank-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;margin-top:11px}
-.rank-box{display:flex;flex-direction:column;gap:4px;background:var(--bg-sunk);border-radius:var(--radius-control);padding:10px 13px;font-size:11.5px;color:var(--muted)}
-.rank-box b{color:var(--ink);font-size:12px;margin-bottom:2px}
-.rank-box span{font-variant-numeric:tabular-nums}
+.rank-box{display:flex;flex-direction:column;background:var(--bg-sunk);border-radius:var(--radius-control);padding:10px 13px;font-size:11.5px;color:var(--muted)}
+.rk-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;padding-bottom:7px;border-bottom:1px solid var(--line-soft)}
+.rk-head b{color:var(--ink);font-size:12px}
+.rk-head span{font-size:10px;color:var(--muted)}
+.rk-row{display:grid;grid-template-columns:20px minmax(0,1fr) 74px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line-soft)}
+.rk-row:last-child{border-bottom:0}
+.rk-no{font-size:10px;color:var(--muted);text-align:center;font-variant-numeric:tabular-nums}
+.rk-name{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.rk-name b{font-size:11.5px;color:var(--ink);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rk-name small{font-size:9.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rk-num{display:flex;flex-direction:column;align-items:flex-end;line-height:1.35;font-variant-numeric:tabular-nums}
+.rk-num b{font-size:11.5px;font-weight:600}
+.rk-num small{font-size:9.5px}
+.rk-none{padding:8px 0;color:var(--muted)}
+.rk-toggle{margin-top:9px;border:1px solid var(--line-strong);background:var(--card);color:var(--accent);font:inherit;font-size:11.5px;padding:5px 13px;border-radius:999px;cursor:pointer}
+.rk-toggle:hover{border-color:var(--accent)}
 .hl-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .hl{padding:9px 11px;background:var(--bg-sunk);border-radius:var(--radius-control);font-size:12px;line-height:1.6}
 .hl a:hover{color:var(--accent)}

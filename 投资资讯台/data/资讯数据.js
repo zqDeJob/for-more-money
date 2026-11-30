@@ -17,17 +17,17 @@ window.NEWS_DATA = {
   version: 1,
 
   meta: {
-    date: "2026-11-28",
-    weekday: "星期六",
-    marketStatus: "休市",
-    marketDate: "2026-11-27",
-    generatedAt: "2026-11-28 22:40",
-    windowText: "采集窗口 2026-11-26 20:00 至 2026-11-28 22:00；周末休市，行情口径为 11-27 周五收盘",
-    sourceText: "央行 / 证监会 / 上交所 / 港交所 / 上市公司公告 / 央视新闻 / 上海证券报 / 中国证券报 / 中国经济网 / 同花顺 iFinD / 华尔街见闻 / westock-data 行情与公告",
-    caveat: "评分由两次独立判断合成，仅代表本工作台的筛选口径；不同数据商对涨停家数、主力净流入存在口径差异，不可混用。",
-    itemCount: 24,
-    selectedCount: 22,
-    clusterCount: 6
+    date: "2026-11-30",
+    weekday: "星期一",
+    marketStatus: "盘后",
+    marketDate: "2026-11-30",
+    generatedAt: "2026-11-30 20:00",
+    windowText: "采集窗口 2026-11-30 09:30 至 2026-11-30 20:00；A 股交易日盘后，行情采用当日收盘数据；美股 11-30 尚未开盘，全球段采用 11-27 收盘口径",
+    sourceText: "中国人民银行 / 国家统计局 / 中国证监会 / 上市公司公告 / 上交所 / 新华财经 / 财联社 / 上海证券报 / 中国经济网 / 同花顺 iFinD / 央广财经 / 七禾网 / westock-data 行情与公告",
+    caveat: "评分由两次独立判断合成，仅代表本工作台筛选口径；11-30 当日全量 ETF 净申赎按 T+1 结算尚未产生，资金段引用最近可得的 11-27 口径；美股 11-30 尚未开盘，全球段采用 11-27 收盘；半导体主力净流入不同口径差约 2 亿元，涨停家数在不同来源为 226/233/235 只，不可混用。四类信息均已获取，无整类数据缺口。",
+    itemCount: 25,
+    selectedCount: 24,
+    clusterCount: 7
   },
 
   // 信源分级与入选门槛（两次评分之和 >= 2 × threshold 才进精选）
@@ -62,300 +62,319 @@ window.NEWS_DATA = {
     { id: "westock", name: "westock-data 行情接口", tier: "T1.5", kind: "数据", interval: "实时" },
     { id: "jjckb", name: "经济参考报 / 新华社", tier: "T1.5", kind: "媒体", interval: "每日" },
     { id: "sina", name: "新浪财经 / 华夏时报", tier: "T2", kind: "媒体", interval: "每日" },
-    { id: "eastmoney", name: "东方财富财富号", tier: "T2", kind: "自媒体", interval: "每日" }
+    { id: "eastmoney", name: "东方财富财富号", tier: "T2", kind: "自媒体", interval: "每日" },
+    { id: "nbs", name: "国家统计局", tier: "T1", kind: "通稿", interval: "按发布" },
+    { id: "cls", name: "财联社", tier: "T1.5", kind: "媒体", interval: "每日" },
+    { id: "cnfin", name: "新华财经 / 中国金融信息网", tier: "T1.5", kind: "媒体", interval: "每日" },
+    { id: "qqfin", name: "央广财经 / 腾讯财经", tier: "T1.5", kind: "媒体", interval: "每日" },
+    { id: "qh", name: "七禾网 / 华鑫期货", tier: "T1.5", kind: "媒体", interval: "每日" }
   ],
 
   items: [
     {
-      id: "N01", title: "国常会部署资本市场综合改革：加大分红回购，优化汇金类平准基金",
-      date: "2026-11-27", time: "午间", sourceId: "gov", tier: "T1", category: "macro",
-      url: "https://gu.qq.com/resources/shy/news/detail-v2/index.html?id=SN2026112807255598cf1dc2",
-      summary: "国务院常务会议研究持续深化资本市场投融资综合改革，要求推动上市公司加大分红回购力度、加力发挥国家队稳市作用、优化中央汇金类平准基金功能。通稿罕见于交易时段发布。",
-      detail: "11 月内第二次国常会提及资本市场（首次为 11-06）。要求完善保险、企业年金、社保等中长期资金入市支持政策。十大券商解读一致认为政策底进一步夯实，但强调稳市不等于无风险。",
-      scoreA: 94, scoreB: 91,
-      reasons: ["A：最高层级政策定调，直接指向分红回购，与红利持仓主线完全吻合", "B：交易时段发布属首次，信号强度高；已报过一次国常会，按跟进降 3 分"],
-      related: ["600036", "601318", "000651", "000333", "601088"],
-      clusterId: "E1", impact: "利好", freshness: "new"
+      id: "N01", title: "中国神华博州 2×660MW 项目 1 号机组通过 168 小时试运行，投入商业运营",
+      date: "2026-11-30", time: "17:08", sourceId: "corp", tier: "T1", category: "holding",
+      url: "https://data.eastmoney.com/notices/detail/01088/AN202611301832215365.html",
+      summary: "公告临 2026-076：间接全资子公司国能博州新能源所属 1 号机组顺利通过 168 小时试运行投商运；设计供电煤耗 284.9 克/千瓦时，2 号机组计划 12 月投运。",
+      detail: "国家发改委按“两个联营”首批规划核准备案示范项目，配套城市集中供热。全部投运后提升区域电力保供能力，是煤电一体化装机增量。",
+      scoreA: 84, scoreB: 82,
+      reasons: ["A：直接涉及持仓股新增发电产能，拓宽煤电一体化利润来源", "B：当日 17:08 公告，2 号机组 12 月投运，增量兑现仍需时间"],
+      related: ["601088"], clusterId: "E2", impact: "利好", freshness: "new"
     },
     {
-      id: "N02", title: "中国神华折价 7.7% 配售 1.77 亿股新 H 股，募资 67 亿港元偿债",
-      date: "2026-11-27", time: "港股收市后", sourceId: "hkex", tier: "T1", category: "holding",
-      url: "https://www1.hkexnews.hk/listedco/listconews/sehk/2026/1127/2026112700004_c.pdf",
-      summary: "配售价 38.10 港元，较 11-26 收盘价 41.28 港元折让 7.70%；募资净额约 67.26 亿港元，约 90% 用于偿还境内债务。控股股东持股由 70.02% 摊薄至 69.46%。",
-      detail: "依据 2026-06-26 股东会一般性授权，无需额外批准。背景是上半年为收购控股股东 12 家标的支付现金对价 935.19 亿元，并购贷款推高短期借款至 675.49 亿元。与承诺的 2025-2027 年分红不低于归母净利 65% 形成张力。",
-      scoreA: 92, scoreB: 89,
-      reasons: ["A：持仓股重大股权融资事件，摊薄与分红承诺冲突，直接影响估值判断", "B：H 股配售对 A 股无直接摊薄，但信号意义强；金额占比仅 0.82%，略降"],
-      related: ["601088"], clusterId: "E2", impact: "利空", freshness: "new"
+      id: "N02", title: "神华股份与天津港按持股比例向国能港务合计增资最高 13.94 亿元",
+      date: "2026-11-30", time: "盘后", sourceId: "jrj", tier: "T1.5", category: "holding",
+      url: "https://m.10jqka.com.cn/20261130/c682368958.shtml",
+      summary: "神华出资上限 7.67 亿元、天津港 6.28 亿元，维持 55%/45% 比例；国能港务注册资本由 15.25 亿元增至 29.19 亿元，用于南疆港区国能二期煤炭码头资本金。",
+      detail: "国能港务 2025 年除税后净溢利 2.48 亿元，2026 年前九月 1.74 亿元。增资按面值进行，需股东会及国资监管批准。",
+      scoreA: 75, scoreB: 73,
+      reasons: ["A：持仓股现金增资 7.67 亿元，增加资本开支但强化港口协同", "B：按持股比例增资、股权不摊薄，但项目回报周期长"],
+      related: ["601088"], clusterId: "E2", impact: "中性", freshness: "new"
     },
     {
-      id: "N03", title: "格力电器中期分红获股东会通过：每 10 股派 10 元，合计 55.53 亿元",
-      date: "2026-11-25", time: "18:48", sourceId: "corp", tier: "T1", category: "holding",
-      url: "https://cj.sina.com.cn/articles/view/1905628462/7195952e01901s2uq",
-      summary: "以约 55.53 亿股为基数每 10 股派 10 元（含税），中小股东同意率 99.96%。近三年分红占归母净利比例由 45.29% 升至 57.88%。",
-      detail: "股东会上管理层对未来三年分红托底方案的回应谨慎：分红意愿再强仍要落在经营能力上。前三季营收 -8.07%、归母净利 -19.51%，行业空调销量 -8.4%。",
-      scoreA: 88, scoreB: 85,
-      reasons: ["A：现金分红落地，对应 7.4% 股息率的核心依据", "B：业绩下滑与未承诺托底使得可持续性存疑，扣分"],
-      related: ["000651"], clusterId: "E3", impact: "利好", freshness: "new"
+      id: "N03", title: "招商银行拟 12 月 2 日发行 180 亿元无固定期限资本债券（债券通）",
+      date: "2026-11-27", time: "公告", sourceId: "qqfin", tier: "T1.5", category: "holding",
+      url: "https://news.qq.com/rain/a/20261127A0CI4U00",
+      summary: "基本发行规模 180 亿元，全场申购倍数不低于 1.4 倍时可行使不超过 50 亿元超额增发权；5+N 年期限，第 5 年起附发行人有条件赎回权，AAA/AAA 评级。",
+      detail: "牵头主承销商中金公司、招商证券，用于补充其他一级资本。截至 9 月末核心一级资本充足率 14.39%、资本充足率 18.65%。11-27 董事会另通过深化改革方案与不良资产处置议案。",
+      scoreA: 78, scoreB: 72,
+      reasons: ["A：补充其他一级资本，影响招行资本充足率与后续分红能力", "B：11-27 公告、12-02 发行，属上期已报事项的跟进"],
+      related: ["600036"], clusterId: "E6", impact: "中性", freshness: "followup"
     },
     {
-      id: "N04", title: "美的集团中期分红 11-30 除息：每 10 股派 5 元，合计 33.83 亿元",
-      date: "2026-11-23", time: "18:32", sourceId: "corp", tier: "T1", category: "holding",
-      url: "https://paper.cnstock.com/html/2026-11/24/content_2293463.htm",
-      summary: "股权登记日 11-27，除权除息及现金红利发放日 11-30。按总股本折算每 10 股 4.847312 元，除息价 = 登记日收盘价 - 0.4847312 元。",
-      detail: "A 股可分配股本 67.66 亿股（剔除已回购 2.13 亿股）。另截至 11-20 累计回购 1.48 亿股、支付 121.06 亿元，分红加回购综合股东回报较高。",
-      scoreA: 86, scoreB: 84,
-      reasons: ["A：临近除息，是持仓现金流的确定事件", "B：金额较上年同期稳定，但股价近一年高位，股息率被压低"],
-      related: ["000333"], clusterId: "E3", impact: "利好", freshness: "new"
+      id: "N04", title: "中国平安获主力净流入 5.75 亿元，摩根大通 H 股好仓升至 6.07%",
+      date: "2026-11-30", time: "17:19", sourceId: "westock", tier: "T1.5", category: "holding",
+      url: "http://gu.qq.com/resources/shy/news/detail-v2/index.html#/?id=nesSN20261130173410a4c04317&s=b",
+      summary: "主力净流入 5.75 亿元，“开门红”预期升温催化股价；摩根大通在中国平安 H 股好仓比例上升 0.09 个百分点至 6.07%。",
+      detail: "同期银行、煤炭等红利资产普遍遭净流出，平安资金流向与板块背离。平安人寿 95 亿元保单贷款 ABS 获上交所受理（子公司层面）。",
+      scoreA: 72, scoreB: 68,
+      reasons: ["A：持仓股获主力净流入 5.75 亿元，与银行板块整体流出背离", "B：单日资金与外资持仓变动属短期信号，持续性待验证"],
+      related: ["601318"], clusterId: "E6", impact: "利好", freshness: "new"
     },
     {
-      id: "N05", title: "A 股放量普涨：上证 +3.73%，科创 50 +15.07%，成交重回 2 万亿",
-      date: "2026-11-27", time: "收盘", sourceId: "cnstock", tier: "T1.5", category: "flow",
-      url: "https://finance.sina.com.cn/roll/2026-11-28/doc-inkaftxr2821685.shtml",
-      summary: "5382 只股票上涨创历史新高，426 只涨停；电子 +13.19%、通信 +12.65% 领涨，银行 -1.75%、煤炭 -1.41% 为仅有两个下跌行业。",
-      detail: "本周上证 +2.06%、深成指 +5.44%、创业板指 +10.48%。上证收 3606.49 点站上 20 日均线。小盘成长显著占优，大盘价值垫底。",
-      scoreA: 90, scoreB: 87,
-      reasons: ["A：决定短期资金再平衡方向，直接关系到红利持仓的相对表现", "B：单日行情需与趋势区分，已连续反弹一周，降 3 分"],
-      related: [], clusterId: "E1", impact: "中性", freshness: "new"
+      id: "N05", title: "惠誉确认长江电力“A”长期本外币发行人评级，展望稳定",
+      date: "2026-11-30", time: "17:16", sourceId: "westock", tier: "T1.5", category: "holding",
+      url: "http://gu.qq.com/resources/shy/news/detail-v2/index.html#/?id=nesSN2026113017353594e933a6&s=b",
+      summary: "惠誉确认长江电力长期本外币发行人评级为“A”、展望“稳定”；当日主力净流入 5744.51 万元，抽蓄项目稳步推进。",
+      detail: "评级为确认而非上调，未带来新的边际信息；11-23 董事会聘任总法律顾问并定于 12-09 召开临时股东会。",
+      scoreA: 70, scoreB: 66,
+      reasons: ["A：评级确认支撑长电融资成本与分红稳定性", "B：评级为确认而非上调，无新增边际信息"],
+      related: ["600900"], clusterId: "E6", impact: "中性", freshness: "new"
     },
     {
-      id: "N06", title: "ETF 单日净流入 229.89 亿元，宽基型净流入 413.31 亿元",
-      date: "2026-11-27", time: "收盘后", sourceId: "jrj", tier: "T1.5", category: "flow",
-      url: "https://cfi.net.cn/p20261128000163.html",
-      summary: "同花顺 iFinD 口径：ETF 整体净流入 229.89 亿元，股票型 297.07 亿元、宽基型 413.31 亿元。中证 1000ETF 南方 +122.90 亿元居首。",
-      detail: "本周前四个交易日股票型 ETF 累计净流入 565.93 亿元（Wind）。资金明显偏向指数化宽基，主动权益未同步受益。",
-      scoreA: 84, scoreB: 81,
-      reasons: ["A：与基金配置台宽基板块建议直接联动，是加仓判断的核心证据", "B：单日与多日累计口径不同，仅采用同日值，降 3 分"],
-      related: [], clusterId: "E1", impact: "利好", freshness: "new"
-    },
-    {
-      id: "N07", title: "主力资金净流入 651.19 亿元，电子独揽 246.9 亿、银行净流出",
-      date: "2026-11-27", time: "收盘", sourceId: "ce", tier: "T1.5", category: "flow",
-      url: "https://www.ce.cn/xwzx/gnsz/gdxw/202611/t20261128_3311163.shtml",
-      summary: "Wind 口径：24 个申万一级行业净流入，电子 +246.90 亿、通信 +125.40 亿、计算机 +98.79 亿；银行本周累计净流出 8.13 亿。",
-      detail: "证券时报另用 Wind 实时监测口径给出超千亿，与 651 亿差异来自统计时点与口径，方向一致但数值不可混用。资金从红利与消费切向光模块、PCB、半导体设备。",
-      scoreA: 83, scoreB: 79,
-      reasons: ["A：解释了红利板块当日逆跌的资金来源", "B：不同机构口径差异大，标注后降 4 分"],
-      related: [], clusterId: "E4", impact: "利空", freshness: "new"
-    },
-    {
-      id: "N08", title: "央行发布《中国金融稳定报告（2026）》：保持流动性充裕",
-      date: "2026-11-27", time: "发布", sourceId: "pbc", tier: "T1", category: "macro",
-      url: "https://so.html5.qq.com/page/real/search_news?docid=70000021_5456b0a128429452",
-      summary: "提出灵活高效运用多种货币政策工具、保持社会融资条件相对宽松；增强资本市场内在稳定性，严查过度炒作与操纵市场。",
-      detail: "研究建立特定情景下向非银机构提供流动性的机制性安排。对债基与权益资产均构成流动性层面的正面背景。",
-      scoreA: 82, scoreB: 79,
-      reasons: ["A：货币政策定调，影响债基久期与权益估值", "B：表述延续前期基调，无新增量工具，降 3 分"],
-      related: [], clusterId: "E5", impact: "利好", freshness: "new"
-    },
-    {
-      id: "N09", title: "证监会稳市组合拳 11-30 实施：融资保证金下限 100% → 80%",
-      date: "2026-11-22", time: "发布", sourceId: "csrc", tier: "T1", category: "macro",
-      url: "https://www.csrc.gov.cn/shanxi/c106408/c7673389/content.shtml",
-      summary: "杠杆率上限由 1 倍升至 1.25 倍，理论带来近 4000 亿元增量资金；同步推出创业板做市与沪深交易所合计约 27.58 亿元降费。",
-      detail: "融资保证金下调设一周过渡期，11-30 起实施。全市场融资余额约 2.2 万亿元，可用保证金规模估算 5000 亿至 1 万亿元。",
-      scoreA: 81, scoreB: 78,
-      reasons: ["A：直接改变市场杠杆与资金供给，属于制度性变化", "B：11-22 发布，已过采集窗口 48 小时边界，按跟进降 3 分"],
-      related: [], clusterId: null, impact: "利好", freshness: "followup"
-    },
-    {
-      id: "N10", title: "招商银行董事会通过深化改革方案与不良资产处置议案",
-      date: "2026-11-27", time: "16:56", sourceId: "corp", tier: "T1", category: "holding",
-      url: "https://epaper.cs.com.cn/zgzqb/html/2026-11/28/nw.D110000zgzqb_20261128_5-B004.htm",
-      summary: "公告 2026-045：16 名董事全票通过《进一步深化改革工作方案（2026-2029 年）》《股权投资管理办法》及不良资产处置议案。",
-      detail: "2026 年度中期现金分红比例 35%，派息时间定在 2027 年 1-2 月，股权登记日待公告。中报拨备覆盖率 385.10%，股份行最高。",
-      scoreA: 80, scoreB: 77,
-      reasons: ["A：持仓股治理与资产质量信号，不良处置影响后续信用成本", "B：均为程序性议案，且分红要等到 2027 年，降 3 分"],
-      related: ["600036"], clusterId: "E3", impact: "中性", freshness: "new"
-    },
-    {
-      id: "N11", title: "中国移动调整折旧年限，预计增厚 2026 年利润约 12 亿元",
-      date: "2026-11-20", time: "公告", sourceId: "corp", tier: "T1", category: "holding",
-      url: "https://www.chinamobileltd.com/tc/file/view.php?id=347342",
-      summary: "动力配套设备折旧年限由 5-10 年调至 6-15 年，房屋由 30 年调至 50 年；未来适用法、不追溯。毕马威出具结论性意见。",
-      detail: "原因：算力服务规模增长、数据中心转向较长服务合同。会计估计变更属非经营性利润增厚，需与真实盈利改善区分。",
-      scoreA: 78, scoreB: 74,
-      reasons: ["A：影响利润口径，是估值判断的重要修正项", "B：非现金、非经营性因素，且已过 48 小时窗口，降 4 分"],
-      related: ["600941"], clusterId: null, impact: "中性", freshness: "followup"
-    },
-    {
-      id: "N12", title: "中国海油三季报净利 1191 亿元创新高，同比 +16.8%",
-      date: "2026-10-30", time: "披露", sourceId: "corp", tier: "T1", category: "holding",
-      url: "https://stockdata.cnstock.com/stock/sh600938.html",
-      summary: "前三季营收 3555.74 亿元 +13.8%，归母净利 1191.18 亿元 +16.8%；中期每 10 股派 8.1324 元，派息率承诺不低于 45%。",
-      detail: "单三季度归母净利 333 亿元、环比 -28.65%（计提资产减值 72.4 亿元）。平均实现油价 86.32 美元/桶 +26.4%，桶油成本 30.57 美元。",
+      id: "N06", title: "格力电器：前三季度中国家用空调行业总销量同比下降 8.4%",
+      date: "2026-11-30", time: "17:46", sourceId: "westock", tier: "T1.5", category: "holding",
+      url: "http://gu.qq.com/resources/shy/news/detail-v2/index.html#/?id=nesSN20261130174707b6a26c5b&s=b",
+      summary: "格力在互动易回复中披露行业销量 -8.4%，并说明铜占空调成本约 20%、格力钛以高安全超快充为技术主线、安装服务计入营业成本。",
+      detail: "格力前三季营收 -8.07%、归母净利 -19.51%，中期分红每 10 股派 10 元已获股东会通过；行业需求疲弱对高股息可持续性构成压力。",
       scoreA: 76, scoreB: 72,
-      reasons: ["A：盈利与分红能力的核心依据，行业景气向上", "B：数据时点较早（10-30），且油价是主要变量，降 4 分"],
-      related: ["600938"], clusterId: null, impact: "利好", freshness: "followup"
+      reasons: ["A：行业销量 -8.4% 直接压制格力空调收入预期，影响高股息可持续性", "B：互动易问答披露旧数据，非新经营数据"],
+      related: ["000651"], clusterId: "E6", impact: "利空", freshness: "new"
     },
     {
-      id: "N13", title: "26 家银行中期分红合计 2723.87 亿元，六大行分红比例集体上调至 31%",
-      date: "2026-11-17", time: "统计", sourceId: "sina", tier: "T2", category: "holding",
-      url: "https://www.sohu.com/a/1105719482_114984",
-      summary: "截至 11-17，26 家 A 股银行实施或公布中期分红方案，拟派现 2723.87 亿元；招行中期分红比例 35%，在股份行中居前。",
-      detail: "六大行上半年合计归母净利 7125.98 亿元 +4.41%。国有大行一年期定存利率约 0.95%，银行理财平均年化 2.05%，高股息属性凸显。",
-      scoreA: 79, scoreB: 76,
-      reasons: ["A：银行板块分红常态化的行业级证据，支撑红利逻辑", "B：T2 信源为二次统计，门槛最高（76），两条评分均高于门槛才勉强入选"],
-      related: ["600036"], clusterId: "E3", impact: "利好", freshness: "followup"
-    },
-    {
-      id: "N14", title: "长江电力董事会聘任总法律顾问，12-09 召开临时股东会",
-      date: "2026-11-23", time: "公告", sourceId: "corp", tier: "T1", category: "holding",
-      url: "https://www.cypc.com.cn/uiFramework/js/pdfjs/web/viewer.html",
-      summary: "公告 2026-038：14 名董事全票通过聘任魏超为总法律顾问，并定于 12-09 在武汉召开第二次临时股东会。",
-      detail: "本次无新的业绩或分红公告，三季报已于 10-30 披露。股东会审议参与设立三峡（新疆）能源投资公司等议案。",
-      scoreA: 58, scoreB: 55,
-      reasons: ["A：人事与会务程序性公告，对估值与分红无实质影响", "B：两次评分均低于 T1 门槛 60，不进精选，仅留在全部动态"],
-      related: ["600900"], clusterId: null, impact: "中性", freshness: "new"
-    },
-    {
-      id: "N15", title: "央行修订《人民币存贷款利率管理规定》，首次界定高息揽储",
-      date: "2026-11-27", time: "发布", sourceId: "pbc", tier: "T1", category: "macro",
-      url: "https://gu.qq.com/resources/shy/news/detail-v2/index.html?id=SN2026112807255598cf1dc2",
-      summary: "三项变化：逾期罚息不再一刀切由双方协商、计息天数与自然年对齐、首次在部门规章层面明确界定高息揽储。",
-      detail: "同日发布《大额存单管理办法》，2027-03-21 起施行，个人与机构认购起点下调至 10 万元、500 万元。",
-      scoreA: 74, scoreB: 70,
-      reasons: ["A：存款利率定价规则变化，间接影响银行息差", "B：对红利持仓为二阶影响，非直接催化，降 4 分"],
-      related: ["600036", "601318"], clusterId: "E5", impact: "中性", freshness: "new"
-    },
-    {
-      id: "N16", title: "本周公开市场净投放 9145 亿元，MLF 缩量续作净回笼 2000 亿元",
-      date: "2026-11-28", time: "周报", sourceId: "westock", tier: "T1.5", category: "macro",
-      url: "https://m.10jqka.com.cn/20261128/c682325476.shtml",
-      summary: "11-24 至 11-28 逆回购投放 34980 亿元、到期 25835 亿元，净投放 9145 亿元；11-25 开展 8000 亿元 MLF（利率 2.50%）对冲 1 万亿到期。",
-      detail: "DR007 报 1.3799%，7 天逆回购利率 1.40%，资金面合理充裕。10 月 M2 同比 +7.1%，三季度末超额准备金率 1.3%。",
-      scoreA: 76, scoreB: 73,
-      reasons: ["A：债基短端流动性的直接观测指标", "B：MLF 缩量与逆回购净投放方向相反，需合并看，降 3 分"],
-      related: [], clusterId: "E5", impact: "利好", freshness: "new"
-    },
-    {
-      id: "N17", title: "财政政策年末加力：5500 亿债务结存限额落地，3000 亿注资特别国债收官",
-      date: "2026-11-26", time: "报道", sourceId: "jjckb", tier: "T1.5", category: "macro",
-      url: "https://cj.sina.com.cn/articles/view/1699432410/654b47da02001y9v9",
-      summary: "10 月广义财政支出同比 +4.7%，增速较前值加快 8.4 个百分点；8000 亿元新型政策性金融工具 10 月末全部投放。",
-      detail: "机构测算注资后六大行资本充足率提升 0.5 至 1.2 个百分点，8000 亿元资本金有望撬动 6 万亿至 7 万亿元新增信贷。2027 年新增地方债限额预计逾 3 万亿元提前下达。",
-      scoreA: 75, scoreB: 71,
-      reasons: ["A：财政金融协同影响银行资本与信贷扩张", "B：属中期宏观背景，非当日交易驱动，降 4 分"],
-      related: ["600036"], clusterId: null, impact: "利好", freshness: "new"
-    },
-    {
-      id: "N18", title: "美股三大指数单周大涨：纳指 +6.68%，标普 +5.6%",
-      date: "2026-11-27", time: "美东收盘", sourceId: "wallstreetcn", tier: "T1.5", category: "global",
-      url: "https://www.163.com/dy/article/LCQ8L4KR05198NMR.html",
-      summary: "11-27 标普 500 报 7297.49 点 +1.60%，纳指 24129.50 点 +2.31%；全周涨幅分别为 2025 年 4 月以来、今年 4 月以来最大。",
-      detail: "费城半导体 +4.69%，闪迪 +15.96%。但纳指 YTD 仍约 -7.85%、标普约 -5.48%，本周大涨尚未扭转年内负收益。10 年期美债收益率升至 4.937%。",
-      scoreA: 82, scoreB: 79,
-      reasons: ["A：纳斯达克与标普 500 板块的直接底层资产表现", "B：年内仍为负收益，且高溢价 QDII 不宜追，降 3 分"],
-      related: [], clusterId: "E6", impact: "利好", freshness: "new"
-    },
-    {
-      id: "N19", title: "美元指数升至 104.04，处约 22 个月高位附近",
-      date: "2026-11-28", time: "22:27", sourceId: "westock", tier: "T1.5", category: "global",
-      url: "https://www.163.com/dy/article/LCQ8L4KR05198NMR.html",
-      summary: "美元指数实时报 104.04，较前收 103.78 涨 0.25%，日内区间 103.64-104.06；11-27 纽约尾盘报 103.99。",
-      detail: "人民币兑美元中间价 11-27 报 6.7075，上调 21 个基点；在岸收 6.6600，离岸 6.6613。外汇存准率 11-15 起由 4% 上调至 6%，抑制单边升值预期。",
-      scoreA: 72, scoreB: 69,
-      reasons: ["A：美元与人民币走势影响全球板块 QDII 汇兑损益", "B：日内波动有限，属背景变量，降 3 分"],
-      related: [], clusterId: "E6", impact: "中性", freshness: "new"
-    },
-    {
-      id: "N20", title: "现货黄金涨 2.5% 报 3639 美元，三周来首次周线上涨",
-      date: "2026-11-27", time: "美盘", sourceId: "wallstreetcn", tier: "T1.5", category: "global",
-      url: "https://www.163.com/dy/article/LCQ8L4KR05198NMR.html",
-      summary: "黄金从 15 个月低点强势反弹，现货白银 +4.7% 报 43.44 美元；COMEX 12 月期金约 3668 美元。",
-      detail: "风险偏好回暖本应削弱避险需求，但金价与美股同涨，反映流动性宽松预期。COMEX 期铜涨约 3.3%。",
-      scoreA: 68, scoreB: 65,
-      reasons: ["A：大宗商品风向标，与全球板块的相关基金有间接关系", "B：与当前持仓无直接标的，降 3 分"],
-      related: [], clusterId: "E6", impact: "中性", freshness: "new"
-    },
-    {
-      id: "N21", title: "WTI 原油报 83.08 美元跌 0.72%，OPEC+ 拟维持一季度产量",
-      date: "2026-11-27", time: "结算", sourceId: "wallstreetcn", tier: "T1.5", category: "global",
-      url: "https://www.163.com/dy/article/LCQ8L4KR05198NMR.html",
-      summary: "WTI 盘中最高 86.60 美元后回吐；布伦特前一日因沙特吉赞炼油厂遇袭大涨，周五冲高回落。OPEC+ 就维持 2027 年一季度产量目标达成原则性协议。",
-      detail: "中国海油平均实现油价 86.32 美元/桶（前三季），油价每变动 1 美元对利润影响显著。伊拉克拒绝产能审计增添变数。",
-      scoreA: 80, scoreB: 77,
-      reasons: ["A：直接关联持仓中国海油的盈利假设", "B：单日回落幅度不大，但产量协议是关键变量，降 3 分"],
+      id: "N07", title: "我国首个海上 CCUS 项目进入核心设施安装阶段",
+      date: "2026-11-30", time: "16:46", sourceId: "westock", tier: "T1.5", category: "holding",
+      url: "http://gu.qq.com/resources/shy/news/detail-v2/index.html#/?id=nesSN2026113017010198d20d78&s=b",
+      summary: "我国首个海上二氧化碳捕集利用与封存项目进入核心设施安装阶段；中国海油当日主力净流入 4747 万元。",
+      detail: "属行业进展信息而非公司正式公告，短期业绩贡献有限。中国海油承诺派息率不低于 45%，油价是盈利主要变量。",
+      scoreA: 70, scoreB: 66,
+      reasons: ["A：海上 CCUS 进展影响海油长期成本与产能布局", "B：行业信息而非公司公告，短期业绩贡献有限"],
       related: ["600938"], clusterId: "E6", impact: "中性", freshness: "new"
     },
     {
-      id: "N22", title: "首批 18 只主动 ETF 挂牌，合计募集约 360 亿元",
-      date: "2026-11-23", time: "上市", sourceId: "csrc", tier: "T1", category: "flow",
-      url: "https://www.csrc.gov.cn/shanxi/c106408/c7673389/content.shtml",
-      summary: "首批主动 ETF 10-19 注册、10-23 起募集，16 只达到 20 亿元募集上限，11-23 挂牌，管理费率 1%。",
-      detail: "产品创新丰富资产供给，但当前宽基资金主要流向被动指数，主动 ETF 的实际份额变化仍需观察。",
-      scoreA: 70, scoreB: 66,
-      reasons: ["A：基金产品结构变化，影响宽基板块竞争格局", "B：对现有持仓无直接影响，降 4 分"],
-      related: [], clusterId: null, impact: "中性", freshness: "followup"
+      id: "N08", title: "央行开展 10835 亿元隔夜逆回购，单日净投放 2895 亿元",
+      date: "2026-11-30", time: "09:00", sourceId: "pbc", tier: "T1", category: "macro",
+      url: "https://www.pbc.gov.cn/zhengcehuobisi/125207/125213/125431/125475/2026113008494995067/index.html",
+      summary: "公开市场业务交易公告 [2026] 第 232 号：固定利率、数量招标开展 10835 亿元隔夜逆回购，利率 1.25%，全额满足一级交易商需求；对冲 7940 亿元到期后净投放 2895 亿元。",
+      detail: "创隔夜逆回购常态化以来月末单日投放规模新高。同业活期存款利率拟自 12-01 由约 1.4% 下调至约 1.25%，跨年风险溢价收敛。",
+      scoreA: 86, scoreB: 88,
+      reasons: ["A：万亿级隔夜逆回购直接决定债基短端与权益估值流动性底色", "B：官方公告当日发布、全额满足需求，跨月投放创新高"],
+      related: [], clusterId: "E3", impact: "利好", freshness: "new"
     },
     {
-      id: "N23", title: "涨停 436 只、首板占比九成，市场情绪回暖但接力梯队未成形",
-      date: "2026-11-28", time: "复盘", sourceId: "eastmoney", tier: "T2", category: "flow",
-      url: "https://caifuhao.eastmoney.com/news/20261128115939872256640",
-      summary: "20cm 涨停 101 只、主板 10cm 335 只，跌停 1 只；封板率约 82%，最高连板 6 板，处于新周期首日。",
-      detail: "不同来源给出 426/436/455 只涨停，差异源于是否计入 20cm/30cm 及盘中封板。首板占比九成说明接力资金尚未跟进。",
-      scoreA: 74, scoreB: 71,
-      reasons: ["A：情绪指标可辅助判断加仓节奏", "B：T2 信源且统计口径分歧大，两分和 145 低于 T2 门槛 152，不进精选"],
+      id: "N09", title: "11 月制造业 PMI 升至 49.4%，综合 PMI 产出指数回升至 50.0 临界点",
+      date: "2026-11-30", time: "09:30", sourceId: "nbs", tier: "T1", category: "macro",
+      url: "https://jingji.cctv.com/2026/11/30/ARTI7XoR079KpFCVi8DMkyqn261130.shtml",
+      summary: "制造业 PMI 49.4% 环比 +0.1pct，非制造业 49.7% 持平，综合 PMI 50.0% 环比 +0.3pct；生产指数 50.5% 重回扩张，新订单 49.4% 持平。",
+      detail: "高技术制造业 PMI 50.9% 连续 22 个月扩张、装备制造业 50.3%；主要原材料购进价格 49.5%（-7.3pct）、出厂价格 46.3%（-5.4pct）跌破临界点。",
+      scoreA: 78, scoreB: 80,
+      reasons: ["A：PMI 是判断库存周期与政策力度的核心总量指标", "B：官方当日 09:30 发布，但连续性弱回升、新订单仍收缩"],
+      related: [], clusterId: "E4", impact: "中性", freshness: "new"
+    },
+    {
+      id: "N10", title: "融资保证金比例降至 80% 正式实施，新老合约同步适用",
+      date: "2026-11-30", time: "开盘起", sourceId: "cnfin", tier: "T1.5", category: "macro",
+      url: "https://m.cnfin.com/gs-lb//zixun/20261130/4502323_1.html",
+      summary: "经证监会批准，沪深北交易所将融资买入最低保证金比例由 100% 降至 80%，11-30 起施行；100 万元保证金最高可融资买入 125 万元，理论释放增量资金近 4000 亿元。",
+      detail: "与 2026 年 1 月仅适用新开合约不同，本次存量未了结合约同步适用。截至 11-26 两融余额 2.13 万亿元、平均维持担保比例 241.19%，较年内峰值回落 29.6%。",
+      scoreA: 92, scoreB: 82,
+      reasons: ["A：全市场交易制度变化，理论上释放近 4000 亿元融资空间", "B：11-22 已发布、上期已报，本期为实施日跟进"],
+      related: [], clusterId: "E1", impact: "利好", freshness: "followup"
+    },
+    {
+      id: "N11", title: "证监会党委会议部署五项稳市举措，落实国常会投融资综合改革定调",
+      date: "2026-11-27", time: "发布", sourceId: "csrc", tier: "T1", category: "macro",
+      url: "https://www.csrc.gov.cn/csrc/c100028/c7673674/content.shtml",
+      summary: "11-27 吴清主持党委（扩大）会议，部署完善稳市机制、壮大中长期投资力量、防范输入性风险、深化资本市场改革、强化全链条监管五项举措。",
+      detail: "要求鼓励引导上市公司加大分红回购、用好用足两项结构性货币政策工具，推动保险、企业年金、社保基金入市与长周期考核。国常会定调已在上期日报报过，本次为落实跟进。",
+      scoreA: 84, scoreB: 80,
+      reasons: ["A：五项部署直接指向稳市与分红回购，影响红利持仓政策环境", "B：11-27 会议、上期已报国常会，本次为证监会落实跟进"],
+      related: ["600036", "601318"], clusterId: "E1", impact: "利好", freshness: "followup"
+    },
+    {
+      id: "N12", title: "同业活期存款利率拟自 12 月 1 日起下调约 15BP，1 月期存单利率下行 6BP",
+      date: "2026-11-30", time: "报道", sourceId: "cls", tier: "T1.5", category: "macro",
+      url: "https://news.qq.com/rain/a/20261130A0AGMD00",
+      summary: "据监管部门自律要求，同业活期存款利率将自 12-01 由约 1.4% 下调至约 1.25%；国股行 1 个月期同业存单午间成交利率下探 1.33%，单日下行 6BP。",
+      detail: "1 个月期存单到期日集中在 12 月 30 日前后，被视为跨年资金定价锚；信号意义或大于实际增量。",
+      scoreA: 76, scoreB: 74,
+      reasons: ["A：同业负债成本下移利好债基票息与银行息差预期", "B：自律要求尚未正式发文，且信号意义大于实际增量"],
+      related: ["600036"], clusterId: "E3", impact: "利好", freshness: "new"
+    },
+    {
+      id: "N13", title: "首批场外股债恒定比例指数基金本周组织上报",
+      date: "2026-11-29", time: "报道", sourceId: "ce", tier: "T1.5", category: "macro",
+      url: "https://finance.ce.cn/stock/gsgdbd/202611/t20261129_3312063.shtml",
+      summary: "证监会将推出首批场外股债恒定比例指数基金，优先面向中小基金公司；产品股市上涨时自动减持、下跌时自动增持，形成逆向调节力量。",
+      detail: "与 23 只 ETF 集中获批、第三批互换便利 1000 亿元投放形成交易端、产品端、资金端接力；产品仍处上报阶段。",
+      scoreA: 72, scoreB: 70,
+      reasons: ["A：逆向调节型产品为宽基与股债配置提供标准化工具", "B：仍处于上报阶段，落地节奏不确定"],
       related: [], clusterId: "E1", impact: "中性", freshness: "new"
     },
     {
-      id: "N24", title: "外汇存款准备金率由 4% 上调至 6%，冻结约 200 亿美元流动性",
-      date: "2026-11-04", time: "公告", sourceId: "pbc", tier: "T1", category: "macro",
-      url: "https://gu.qq.com/resources/shy/news/detail-v2/index.html?id=SN2026112807255598cf1dc2",
-      summary: "外汇存准率提高 2 个百分点，11-15 起实施，预计冻结 200 亿至 250 亿美元外汇流动性，抑制单边升值预期。",
-      detail: "与人民币中间价 6.7075 偏强形成对冲，对全球板块的汇率折算有间接影响。",
-      scoreA: 64, scoreB: 61,
-      reasons: ["A：汇率政策调整影响跨境资产折算", "B：时点较早且为间接影响，两分和 125 高于 T1 门槛 120，勉强入选"],
-      related: [], clusterId: "E6", impact: "中性", freshness: "followup"
+      id: "N14", title: "A 股放量普涨：上证 +1.89%、科创 50 +5.63%，成交 2.35 万亿元",
+      date: "2026-11-30", time: "收盘", sourceId: "cnfin", tier: "T1.5", category: "flow",
+      url: "https://m.cnfin.com/yw-lb//zixun/20261130/4502166_1.html",
+      summary: "沪指收 3674.49 点 +1.89%，深成指 +3.14%，创业板指 +4.02%，科创 50 +5.63%；沪深京三市成交 2.35 万亿元、放量 3298 亿元；4958 只上涨、525 只下跌。",
+      detail: "银行、煤炭开采、公路铁路运输逆市下跌，浦发银行跌超 3%。11 月全月沪指涨 2.1%、科创 50 涨 22.5%，三大指数月线收阳。",
+      scoreA: 90, scoreB: 88,
+      reasons: ["A：全市场放量普涨决定短期风格与红利相对表现", "B：连续第二日放量上涨，需与趋势区分"],
+      related: [], clusterId: "E1", impact: "中性", freshness: "new"
+    },
+    {
+      id: "N15", title: "半导体主力净流入 127 亿元居首，国有大行净流出 4.43 亿元",
+      date: "2026-11-30", time: "收盘", sourceId: "westock", tier: "T1.5", category: "flow",
+      url: "https://gu.qq.com/resources/shy/news/detail-v2/index.html?t=1#/index?_tentrees_trans=0&id=SN20261130164611a4c03098",
+      summary: "申万口径：半导体 +125.28 亿元、通用设备 +40.11 亿元、消费电子 +27.99 亿元居前；国有大型银行 -4.43 亿元、煤炭开采 -4.27 亿元、白色家电 -4.16 亿元居后。",
+      detail: "Wind 一级行业口径电子 +221 亿、机械设备 +129 亿；银行整体净流出逾 27 亿元。申万半导体 125.28 亿与媒体 127.5 亿差约 2 亿元源于成分口径。",
+      scoreA: 88, scoreB: 85,
+      reasons: ["A：半导体净流入 127 亿与银行净流出 27 亿，解释红利持仓逆跌", "B：不同机构口径差异约 2 亿元，方向一致"],
+      related: [], clusterId: "E5", impact: "利空", freshness: "new"
+    },
+    {
+      id: "N16", title: "两市 ETF 成交额 6974.56 亿元，债券型单日增加 844.56 亿元",
+      date: "2026-11-30", time: "收盘", sourceId: "cls", tier: "T1.5", category: "flow",
+      url: "https://www.cls.cn/detail/2548118",
+      summary: "财联社盯盘：ETF 两市成交额 6974.56 亿元、增加 594.10 亿元；股票型 2659.52 亿元、债券型 2336.54 亿元（+844.56 亿）、QDII 1107.22 亿元、货币型 609.36 亿元。",
+      detail: "成交额前三股票型 ETF：创业板ETF易方达 225.64 亿元、科创半导体ETF华夏 204.33 亿元、科创50ETF华夏 188.05 亿元。成交额不等于净申赎。",
+      scoreA: 78, scoreB: 76,
+      reasons: ["A：ETF 成交放量显示工具化资金活跃，影响基金配置判断", "B：成交额不等于净申赎，不能直接推断资金方向"],
+      related: [], clusterId: "E5", impact: "中性", freshness: "new"
+    },
+    {
+      id: "N17", title: "上周股票 ETF 净流入 862.99 亿元，沪深 300 相关净流入 370.8 亿元居首",
+      date: "2026-11-30", time: "统计", sourceId: "cls", tier: "T1.5", category: "flow",
+      url: "https://www.cls.cn/detail/2547736",
+      summary: "Wind 数据：上周股票 ETF 净流入 862.99 亿元，沪深 300 相关 +370.8 亿元、中证 1000 +286.9 亿元、中证 500 +185.5 亿元；中证1000ETF南方单只 +216.79 亿元。",
+      detail: "11 月宽基 ETF 单月净流入 4573.87 亿元创历史单月新高；前 11 月股票 ETF 年内净流入超 1 万亿元。属上期已报资金趋势的跟进。",
+      scoreA: 82, scoreB: 76,
+      reasons: ["A：上周股票 ETF 净流入 863 亿，宽基仍是主要承接方向", "B：周度数据滞后于当日行情，属上期已报趋势的跟进"],
+      related: [], clusterId: "E5", impact: "利好", freshness: "followup"
+    },
+    {
+      id: "N18", title: "11 月 27 日 ETF 整体净申购 228.41 亿元，宽基型 431.42 亿元",
+      date: "2026-11-30", time: "09:14", sourceId: "westock", tier: "T1.5", category: "flow",
+      url: "https://gu.qq.com/resources/shy/news/detail-v2/index.html?t=1#/index?_tentrees_trans=0&id=SN2026113009142498d162b9",
+      summary: "财联社盯盘：11-27 ETF 整体净申购 228.41 亿元，股票型 296.48 亿元、宽基型 431.42 亿元；南方中证1000ETF +125.63 亿元居首。",
+      detail: "净赎回前三：华夏科创50ETF -34.79 亿元、国泰半导体材料设备ETF -18.62 亿元、易方达同类 -9.35 亿元。T+1 披露且已在 11-28 日报体现。",
+      scoreA: 80, scoreB: 70,
+      reasons: ["A：11-27 ETF 净申赎口径确认宽基 431 亿元流入", "B：T+1 披露且已在上期日报体现，时效性弱"],
+      related: [], clusterId: "E5", impact: "利好", freshness: "followup"
+    },
+    {
+      id: "N19", title: "226 股涨停、封板率 87%，连板晋级率 48.27%",
+      date: "2026-11-30", time: "收盘复盘", sourceId: "qqfin", tier: "T1.5", category: "flow",
+      url: "https://news.qq.com/rain/a/20261130A0D35U00",
+      summary: "财联社口径：226 股涨停、34 股炸板，封板率 87%；连板晋级率 48.27%，超 140 股连板晋级、18 只 20cm 个股晋级；跌停 0 家。",
+      detail: "部分来源给出 233/235 只涨停，差异源于是否计入 20cm/30cm 与盘中封板。连板高度降至 2 只 5 板，最高标止步 6 连板。",
+      scoreA: 76, scoreB: 74,
+      reasons: ["A：涨停 226 只、封板率 87%，情绪指标辅助判断加仓节奏", "B：单日情绪读数波动大，且连板高度降至 2 只 5 板"],
+      related: [], clusterId: "E1", impact: "中性", freshness: "new"
+    },
+    {
+      id: "N20", title: "美股三大指数 11 月 27 日收涨，纳指单周 +6.68% 创 19 个月最大周涨幅",
+      date: "2026-11-27", time: "美东收盘", sourceId: "cnfin", tier: "T1.5", category: "global",
+      url: "https://www.cnfin.com/zs-lb/detail/20261130/4501938_1.html",
+      summary: "纳指收 24129.50 点 +2.31%，标普 500 收 7297.49 点 +1.60%，道指 +1.18%；周涨幅分别 6.68%、5.60%、5.46%，标普为 19 个月最大单周涨幅。",
+      detail: "感恩节后半日交易，费城半导体 +4.69%。纳指 YTD 仍 -4.87%、标普 -3.88%。11-30 美盘尚未开盘，采用 11-27 收盘口径。",
+      scoreA: 86, scoreB: 84,
+      reasons: ["A：纳指标普创 19 个月最大周涨幅，直接对应全球 QDII 底层资产", "B：感恩节半日市、11-30 美盘未开，数据滞后一日"],
+      related: [], clusterId: "E7", impact: "利好", freshness: "new"
+    },
+    {
+      id: "N21", title: "美元指数报 104.28，人民币中间价 6.7080 延续双强格局",
+      date: "2026-11-30", time: "20:03", sourceId: "westock", tier: "T1.5", category: "global",
+      url: "https://gu.qq.com/resources/shy/news/detail-v2/index.html?t=1#/index?_tentrees_trans=0&id=SN20261130102820a7151d56",
+      summary: "美元指数实时报 104.28、涨 0.23%，日内区间 103.98-104.35；人民币中间价 6.7080 较前值贬值 5 个基点，在岸约 6.6522、离岸约 6.6532。",
+      detail: "11 月人民币中间价累计升值 66 个基点，为 2022 年 7 月以来最强；外汇存准率 11-15 起由 4% 上调至 6%，抑制单边升值预期。",
+      scoreA: 78, scoreB: 76,
+      reasons: ["A：美元指数 104.28 与人民币中间价 6.7080 影响 QDII 汇兑损益", "B：日内波动有限，属背景变量"],
+      related: [], clusterId: "E7", impact: "中性", freshness: "new"
+    },
+    {
+      id: "N22", title: "现货黄金收 3654 美元涨 2.4%，现货白银涨 5.3%",
+      date: "2026-11-27", time: "美盘收盘", sourceId: "qqfin", tier: "T1.5", category: "global",
+      url: "https://news.qq.com/rain/a/20261130A04JUP00",
+      summary: "COMEX 黄金涨 3.27% 报 3681.1 美元/盎司、COMEX 白银涨 8.50% 报 43.985 美元；现货金涨 2.40% 报 3653.23 美元、现货银涨 5.27% 报 43.729 美元。",
+      detail: "超卖修复叠加逢低买盘，金银比约 83.6；11-30 亚市黄金保持高位，待纽约开盘确认。与当前持仓无直接标的。",
+      scoreA: 72, scoreB: 70,
+      reasons: ["A：金银同步大涨反映流动性预期，影响商品类基金", "B：与当前持仓无直接标的，且为 11-27 收盘数据"],
+      related: [], clusterId: "E7", impact: "中性", freshness: "new"
+    },
+    {
+      id: "N23", title: "WTI 原油收 83.08 美元跌 0.72%，布伦特 95.44 美元跌 1.17%",
+      date: "2026-11-27", time: "结算", sourceId: "qh", tier: "T1.5", category: "global",
+      url: "https://www.7hcn.com/article/486864-1.html",
+      summary: "NYMEX 1 月轻质原油收 83.08 美元/桶跌 0.72%，布伦特 1 月合约收 95.44 美元/桶跌 1.17%；11-30 亚盘 WTI 报约 83.62 美元涨 0.65%。",
+      detail: "供应过剩预期与 OPEC+ 会议前产量分歧压制油价，沙特吉赞炼油厂遇袭提供地缘支撑。中国海油前三季平均实现油价 86.32 美元/桶。",
+      scoreA: 80, scoreB: 76,
+      reasons: ["A：油价回落直接关联中国海油盈利假设与派息能力", "B：OPEC+ 产量分歧未决，单日回落不改中高位格局"],
+      related: ["600938"], clusterId: "E7", impact: "中性", freshness: "new"
+    },
+    {
+      id: "N24", title: "10 年期美债收益率升至 4.931%，12 月加息定价升至 98.9%",
+      date: "2026-11-27", time: "纽约尾盘", sourceId: "westock", tier: "T1.5", category: "global",
+      url: "https://gu.qq.com/resources/shy/news/detail-v2/index.html?t=1#/index?_tentrees_trans=0&id=SN20261130113825b6a1e87d",
+      summary: "10 年期美债收益率涨 9.74bp 报 4.931%，2 年期涨 10.34bp 报 4.706%，30 年期涨 7.55bp 报 5.323%；10 月核心 PCE 同比 3.3% 后 CME 12 月加息 25bp 概率升至 98.9%。",
+      detail: "收益率曲线近乎平行上移，2s10s 利差约 +23bp。11-30 纽约交易日尚未开始，暂无新值。高利率压制全球成长股估值。",
+      scoreA: 76, scoreB: 72,
+      reasons: ["A：10 年期美债 4.931% 与 12 月加息定价压制全球成长估值", "B：数据为 11-27 尾盘，11-30 美盘未开"],
+      related: [], clusterId: "E7", impact: "利空", freshness: "new"
+    },
+    {
+      id: "N25", title: "11 月人民币汇率升值幅度收窄，与美元延续双强格局",
+      date: "2026-11-30", time: "19:27", sourceId: "sina", tier: "T2", category: "global",
+      url: "https://finance.sina.com.cn/roll/2026-11-30/doc-inkapirf3278231.shtml",
+      summary: "人民币中间价 11 月累计升值 66 个基点，在岸与离岸报价与 10 月末基本持平、连续 4 个月升值但幅度收窄；美元指数月内涨 2.21%。",
+      detail: "机构预计年底在岸人民币运行在 6.6 附近。T2 二次统计且与 N21 信息重叠，两分和 136 低于 T2 门槛 152，不进精选。",
+      scoreA: 70, scoreB: 66,
+      reasons: ["A：人民币升值收窄影响跨境资产折算", "B：T2 信源二次统计且与 N21 重叠，两分和 136 低于 T2 门槛 152，不进精选"],
+      related: [], clusterId: "E7", impact: "中性", freshness: "followup"
     }
   ],
 
   clusters: [
     {
-      id: "E1", title: "国常会稳市定调与 A 股放量普涨", trend: "up",
-      digest: "11-27 国常会午间罕见发布稳市部署，叠加国产算力规划催化，A 股放量大涨、成交重回 2 万亿，宽基 ETF 单日净流入 413 亿元。政策底信号明确，但资金明显偏向科技成长，红利板块未同步受益。",
-      itemIds: ["N01", "N05", "N06", "N23"],
-      independentSources: 4, heat: 96, heatNote: "4 个独立信源 + 1 条跟进，热度较 6 小时前上升"
+      id: "E1", title: "融资保证金降至 80% 落地与 A 股放量普涨", trend: "up",
+      digest: "11-30 融资保证金比例下限正式由 100% 降至 80% 且新老合约同步适用，理论释放近 4000 亿元融资空间；央行同日万亿逆回购、证监会落实国常会部署，A 股放量普涨，上证 +1.89%、科创 50 +5.63%。国常会与新规均在上期报过，本期按实施日跟进。",
+      itemIds: ["N10", "N11", "N13", "N14", "N19"],
+      independentSources: 4, heat: 94, heatNote: "4 个独立信源（新华财经/证监会/中国经济网/央广财经）；两条为上期已报事项的跟进，热度上升但非全新事件"
     },
     {
-      id: "E2", title: "中国神华折价配售 H 股", trend: "new",
-      digest: "每股 38.10 港元折让 7.70%，募资净额 67.26 亿港元主要用于偿债。一边维持不低于 65% 的分红承诺，一边摊薄 H 股股东，是高股息蓝筹再融资的典型矛盾。",
-      itemIds: ["N02"], independentSources: 1, heat: 82, heatNote: "单一官方信源，但直接涉及持仓，按影响度提权"
+      id: "E2", title: "神华产能与港口投资推进", trend: "new",
+      digest: "神华博州 2×660MW 项目 1 号机组通过 168 小时试运行投商运，2 号机组计划 12 月投运；同日与天津港按持股比例向国能港务合计增资最高 13.94 亿元，用于南疆港区煤炭码头二期。",
+      itemIds: ["N01", "N02"], independentSources: 2, heat: 80, heatNote: "2 个独立信源（上交所公告/同花顺），同一公司同一天的扩张动作"
     },
     {
-      id: "E3", title: "中期分红进入密集派息期", trend: "up",
-      digest: "格力 55.53 亿元中期分红获股东会通过、美的 33.83 亿元 11-30 除息、26 家银行合计派现 2723.87 亿元、招行明确 35% 中期分红比例。红利资产的现金流兑现进入高峰。",
-      itemIds: ["N03", "N04", "N10", "N13"], independentSources: 4, heat: 90, heatNote: "4 个独立信源，覆盖持仓股与行业层面"
+      id: "E3", title: "央行万亿逆回购与跨年资金定价", trend: "up",
+      digest: "央行 11-30 开展 10835 亿元隔夜逆回购、净投放 2895 亿元，全额满足需求创月末单日新高；同业活期存款利率拟自 12-01 下调约 15BP，跨年风险溢价收敛。上周净投放已在上期报过，本期为跟进。",
+      itemIds: ["N08", "N12"], independentSources: 2, heat: 78, heatNote: "2 个独立信源（央行官网/财联社）；上周净投放已在上期出现，按跟进计"
     },
     {
-      id: "E4", title: "资金从红利切向科技成长", trend: "new",
-      digest: "11-27 银行、煤炭是仅有的两个下跌行业，电子、通信、计算机合计获得主力净流入超 470 亿元。红利板块的短期逆跌是资金再平衡，而非分红基本面恶化。",
-      itemIds: ["N07", "N05"], independentSources: 2, heat: 74, heatNote: "2 个独立信源，与 E1 部分重叠"
+      id: "E4", title: "11 月 PMI 低位回升但需求仍弱", trend: "new",
+      digest: "制造业 PMI 49.4% 环比升 0.1pct，综合 PMI 回到 50.0；生产指数 50.5% 重回扩张，但新订单 49.4% 持平、价格指数跌破临界点；高技术制造业 PMI 50.9% 连续 22 个月扩张。",
+      itemIds: ["N09"], independentSources: 1, heat: 72, heatNote: "单一官方信源（国家统计局），数据发布型事件按信源数计热"
     },
     {
-      id: "E5", title: "央行流动性管理组合拳", trend: "flat",
-      digest: "金融稳定报告强调流动性充裕，公开市场净投放 9145 亿元；同时 MLF 缩量续作净回笼 2000 亿元，存贷款利率规则修订。整体为合理充裕，非大水漫灌。",
-      itemIds: ["N08", "N15", "N16"], independentSources: 3, heat: 78, heatNote: "3 个独立信源，政策方向一致"
+      id: "E5", title: "资金从红利切向半导体成长", trend: "up",
+      digest: "半导体主力净流入 127 亿元居首、银行净流出逾 27 亿元；ETF 成交 6974 亿元、债券型增 844 亿元；上周股票 ETF 净流入 863 亿元，宽基仍是主要承接方向。上期已报资金再平衡，本期为确认日。",
+      itemIds: ["N15", "N16", "N17", "N18"], independentSources: 2, heat: 84, heatNote: "2 个独立信源（westock 数据接口/财联社），上期已报资金切换，按跟进计"
     },
     {
-      id: "E6", title: "全球风险偏好回升，美元与油价分化", trend: "up",
-      digest: "美股三大指数创阶段最大单周涨幅，黄金同步反弹至 3639 美元；美元指数处 22 个月高位，油价受 OPEC+ 产量预期压制。纳指与标普年内仍为负收益。",
-      itemIds: ["N18", "N19", "N20", "N21", "N24"], independentSources: 4, heat: 80, heatNote: "4 个独立信源 + 1 条跟进"
+      id: "E6", title: "持仓公司融资与机构动态", trend: "new",
+      digest: "招行 180 亿元永续债 12-02 发行；平安获主力净流入 5.75 亿元、摩根大通 H 股好仓升至 6.07%；长电惠誉评级确认；格力披露家用空调行业销量 -8.4%；海油海上 CCUS 进入安装阶段。",
+      itemIds: ["N03", "N04", "N05", "N06", "N07"], independentSources: 2, heat: 74, heatNote: "2 个独立信源（央广财经/westock 数据接口），覆盖五只持仓股的分散事项，按信源数计热"
+    },
+    {
+      id: "E7", title: "全球风险偏好回升与美元美债走强", trend: "up",
+      digest: "美股 11-27 三大指数收涨、纳指周涨 6.68% 创 19 个月最大周涨幅；美元指数 104.28、人民币中间价 6.7080 延续双强；黄金收 3654 美元、WTI 83.08 美元，10 年期美债 4.931%。上期已报全球反弹，按跟进计。",
+      itemIds: ["N20", "N21", "N22", "N23", "N24", "N25"], independentSources: 4, heat: 82, heatNote: "4 个独立信源（新华财经/westock/央广财经/七禾网）+ 1 条未入选媒体统计；上期已报全球反弹"
     }
   ],
 
   daily: {
-    date: "2026-11-28",
-    weekday: "星期六",
-    status: "休市版",
-    headline: "N01",
-    introduction: "休市日复盘：国常会稳市定调是本周最高级别信号，但当日资金明显偏向科技成长，红利板块逆势下跌；持仓端神华折价配售 H 股与中期分红密集派息，构成一正一反两条线索。",
-    highlights: ["N02", "N03", "N05", "N08"],
+    date: "2026-11-30",
+    weekday: "星期一",
+    status: "盘后版",
+    headline: "N10",
+    introduction: "盘后综述：融资保证金比例降至 80% 与央行万亿逆回购同日落地，证监会部署落实国常会定调，A 股放量普涨、科创 50 涨 5.63%，但银行煤炭等红利资产逆市调整；持仓端神华博州机组投产并追加港口投资、招行永续债发行在即，全球市场则延续美股强势与美元美债高位，11 月 PMI 仅小幅回升显示内生需求仍偏弱。",
+    highlights: ["N08", "N09", "N15", "N01"],
     sections: [
-      { title: "政策与资金", items: ["N01", "N06", "N07", "N09"] },
-      { title: "持仓动态", items: ["N10", "N04", "N11", "N13"] },
-      { title: "全球与汇率", items: ["N18", "N19", "N21"] }
+      { title: "政策与资金", items: ["N11", "N12", "N13", "N14"] },
+      { title: "持仓动态", items: ["N02", "N03", "N06", "N04"] },
+      { title: "全球与汇率", items: ["N20", "N21", "N23", "N24"] }
     ],
-    briefs: ["N12", "N15", "N16", "N17", "N20", "N22"],
-    note: "日报从当日已入选资料按规则编排，头条取影响面最广的一条；已报过的事件仅在有新进展时跟进。"
+    briefs: ["N05", "N07", "N16", "N17", "N18", "N19", "N22"],
+    note: "日报仅从当日已入选资料编排；融资保证金、国常会稳市与全球反弹均为上期已报事件的跟进，按新进展归类。"
   }
 };
