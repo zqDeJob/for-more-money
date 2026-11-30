@@ -145,6 +145,8 @@ function chgCls(v) { const n = parseFloat(String(v).replace('%', '')); return n 
 // ===== 明日建议：只用当期快照推导 =====
 const ADV_CAVEAT = '以上为基于当期行情、估值分位与资金流的规则化推演，不构成投资建议；分批执行、留足现金，并结合自身仓位与风险承受能力复核。'
 
+function avoidText(list) { return (list || []).map(a => `${a.name}（${a.why}）`).join(' · ') }
+
 function nextSessionDay(dateStr) {
   const d = new Date(String(dateStr || '').slice(0, 10) + 'T00:00:00')
   if (isNaN(d.getTime())) return null
@@ -294,12 +296,12 @@ const advice = computed(() => {
       <template v-else>
         <p class="adv-lead">{{ advice.lead }}</p>
 
-        <div v-if="advice.stockPicks.length" class="adv-group">
+        <div v-if="advice.stockPicks.length || advice.avoidStocks.length" class="adv-group">
           <div class="adv-group-head">
             <span class="adv-kind stock">股票</span>
-            <span class="adv-group-meta">按 PB 历史分位与买入锚点 · {{ advice.stockPicks.length }} 只</span>
+            <span class="adv-group-meta">按 PB 历史分位与买入锚点{{ advice.stockPicks.length ? ' · ' + advice.stockPicks.length + ' 只' : '' }}</span>
           </div>
-          <div class="adv-picks">
+          <div v-if="advice.stockPicks.length" class="adv-picks">
             <div v-for="p in advice.stockPicks" :key="p.code" class="adv-pick">
               <span class="adv-tag">{{ p.tag }}</span>
               <div class="adv-pick-main">
@@ -309,14 +311,18 @@ const advice = computed(() => {
               </div>
             </div>
           </div>
+          <div v-if="advice.avoidStocks.length" class="adv-sub">
+            <span class="adv-sub-label warn">暂避</span>
+            <span>{{ avoidText(advice.avoidStocks) }}</span>
+          </div>
         </div>
 
-        <div v-if="advice.fundPicks.length" class="adv-group">
+        <div v-if="advice.fundPicks.length || advice.main || advice.avoidFunds.length" class="adv-group">
           <div class="adv-group-head">
             <span class="adv-kind fund">基金</span>
-            <span class="adv-group-meta">按板块资金与估值 · {{ advice.fundPicks.length }} 个方向</span>
+            <span class="adv-group-meta">按板块资金与估值{{ advice.fundPicks.length ? ' · ' + advice.fundPicks.length + ' 个方向' : '' }}</span>
           </div>
-          <div class="adv-picks">
+          <div v-if="advice.fundPicks.length" class="adv-picks">
             <div v-for="p in advice.fundPicks" :key="p.name" class="adv-pick">
               <span class="adv-tag">{{ p.tag }}</span>
               <div class="adv-pick-main">
@@ -326,24 +332,16 @@ const advice = computed(() => {
               </div>
             </div>
           </div>
+          <div v-if="advice.main" class="adv-sub">
+            <span class="adv-sub-label">主线观察</span>
+            <span>{{ advice.main.name }} {{ advice.main.code }} · 净流入 {{ num(advice.main.flow, 2) }} 亿 · {{ advice.main.warn }}</span>
+          </div>
+          <div v-if="advice.avoidFunds.length" class="adv-sub">
+            <span class="adv-sub-label warn">暂避</span>
+            <span>{{ avoidText(advice.avoidFunds) }}</span>
+          </div>
         </div>
 
-        <div v-if="advice.main" class="adv-main">
-          <span class="adv-kind fund">基金</span>
-          <span class="adv-main-label">资金主线 · 观察</span>
-          <b>{{ advice.main.name }}</b><small>{{ advice.main.code }}</small>
-          <span class="adv-flow" :class="flowCls(advice.main.flow)">净流入 {{ num(advice.main.flow, 2) }} 亿</span>
-          <span class="adv-warn">{{ advice.main.warn }}</span>
-        </div>
-
-        <div v-if="advice.avoidFunds.length" class="adv-avoid">
-          <span class="adv-kind fund">基金</span><span class="adv-avoid-label">暂避</span>
-          <span v-for="(a, i) in advice.avoidFunds" :key="a.code + i" class="adv-chip">{{ a.name }}<small> · {{ a.why }}</small></span>
-        </div>
-        <div v-if="advice.avoidStocks.length" class="adv-avoid">
-          <span class="adv-kind stock">股票</span><span class="adv-avoid-label">暂避</span>
-          <span v-for="(a, i) in advice.avoidStocks" :key="a.code + i" class="adv-chip">{{ a.name }}<small> · {{ a.why }}</small></span>
-        </div>
         <p class="adv-caveat">{{ advice.caveat }}</p>
       </template>
     </div>
@@ -576,17 +574,10 @@ table.mkt.merged td .act{margin-left:0}
 .adv-name small{font-size:10px;color:var(--muted);font-weight:400;margin-left:6px;font-variant-numeric:tabular-nums}
 .adv-why{font-size:11px;color:var(--ink-2);line-height:1.6;margin-top:3px}
 .adv-extra{font-size:10.5px;color:var(--accent);line-height:1.6;margin-top:3px;font-variant-numeric:tabular-nums}
-.adv-main{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:10px;padding:9px 12px;border:1px dashed var(--line-strong);border-radius:var(--radius-control);font-size:11.5px}
-.adv-main-label{font-size:10px;font-weight:700;color:var(--accent);letter-spacing:.05em}
-.adv-main b{font-size:12px;color:var(--ink)}
-.adv-main small{color:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
-.adv-flow{font-variant-numeric:tabular-nums;font-size:11px}
-.adv-warn{margin-left:auto;color:var(--muted);font-size:10.5px;line-height:1.5}
-.adv-avoid{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:11px}
-.adv-avoid-label{font-size:10px;font-weight:700;color:var(--down);letter-spacing:.05em}
-.adv-chip{background:var(--bg-sunk);border:1px solid var(--line-soft);border-radius:999px;padding:3px 10px;color:var(--ink-2)}
-.adv-chip small{color:var(--muted);font-size:10px}
+.adv-sub{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line-soft);font-size:11px;line-height:1.7;color:var(--ink-2)}
+.adv-sub-label{flex:0 0 auto;font-size:10px;font-weight:700;letter-spacing:.05em;color:var(--muted)}
+.adv-sub-label.warn{color:var(--down)}
 .adv-caveat{font-size:10.5px;color:var(--muted);line-height:1.7;margin:12px 0 0}
 @media(max-width:1000px){.archive-grid{grid-template-columns:minmax(0,1fr)}.fund-grid,.hl-list,.rank-row{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:820px){.report{padding:16px}.issue-bar{flex-direction:column;align-items:flex-start}.adv-warn{margin-left:0;flex-basis:100%}}
+@media(max-width:820px){.report{padding:16px}.issue-bar{flex-direction:column;align-items:flex-start}}
 </style>
