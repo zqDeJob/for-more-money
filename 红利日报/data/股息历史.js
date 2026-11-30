@@ -6,7 +6,7 @@
  *
  * 结构（version 用于将来升级）：
  *   version  数据格式版本
- *   records  数组，最新一条在最前面；每晚 20:00 自动化在头部 unshift 一条
+ *   records  数组，最新一条在最前面；同一日期仅保留一条
  *
  * 每条 record 字段：
  *   id          唯一 id，用日期 YYYY-MM-DD（每天一条汇总）

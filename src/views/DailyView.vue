@@ -141,6 +141,78 @@ const rankExpanded = ref(false)
 const rankLimit = computed(() => rankExpanded.value ? 30 : 10)
 function flowCls(v) { const n = Number(v); return n > 0 ? 'up' : n < 0 ? 'down' : '' }
 function chgCls(v) { const n = parseFloat(String(v).replace('%', '')); return n > 0 ? 'up' : n < 0 ? 'down' : '' }
+
+// ===== 明日建议：只用当期快照推导 =====
+const ADV_CAVEAT = '以上为基于当期行情、估值分位与资金流的规则化推演，不构成投资建议；分批执行、留足现金，并结合自身仓位与风险承受能力复核。'
+
+function nextSessionDay(dateStr) {
+  const d = new Date(String(dateStr || '').slice(0, 10) + 'T00:00:00')
+  if (isNaN(d.getTime())) return null
+  d.setDate(d.getDate() + 1)
+  let skipped = false
+  while (d.getDay() === 0 || d.getDay() === 6) { d.setDate(d.getDate() + 1); skipped = true }
+  return { d, skipped }
+}
+
+const advice = computed(() => {
+  const c = current.value
+  const stocks = c.stocks || []
+  const funds = c.funds || []
+  const add = (c.fundRanks && c.fundRanks.add) || []
+  const reduce = (c.fundRanks && c.fundRanks.reduce) || []
+  const nt = nextSessionDay(c.date || c.key)
+  const dateLabel = nt ? `${nt.d.getMonth() + 1} 月 ${nt.d.getDate()} 日 · 周${WEEK[(nt.d.getDay() + 6) % 7]}` : ''
+  const dayWord = nt && nt.skipped ? '下一交易日' : '明日'
+  const when = dateLabel ? `${dayWord}（${dateLabel}）` : dayWord
+
+  if (!stocks.length && !add.length && !funds.length) return { dateLabel, empty: true }
+
+  const cheap = stocks.filter(s => Number(s.pbPct) < 30).slice().sort((a, b) => Number(a.pbPct) - Number(b.pbPct))
+  const rich = stocks.filter(s => Number(s.pbPct) > 70).slice().sort((a, b) => Number(b.pbPct) - Number(a.pbPct))
+  const posFunds = funds.filter(f => f.tone === 'pos')
+  const leadFlow = add[0] || null
+  const rise = leadFlow ? Math.abs(parseFloat(String(leadFlow.change || '').replace('%', '')) || 0) : 0
+
+  const picks = []
+  cheap.slice(0, 3).forEach(s => picks.push({
+    kind: 'stock', name: s.name, code: s.code, tag: '分批加仓',
+    why: `PB 分位 ${Math.round(Number(s.pbPct))}% · ${s.signal || '估值低位'}`,
+    extra: s.anchor ? `买入锚点 ${s.anchor}` : ''
+  }))
+  posFunds.slice(0, 2).forEach(f => picks.push({
+    kind: 'fund', name: f.name, code: '', tag: f.action || '分批加仓',
+    why: f.title || '', extra: f.trigger ? '触发：' + String(f.trigger).split(/[；;]/)[0] : ''
+  }))
+
+  const main = leadFlow ? {
+    name: leadFlow.name, code: leadFlow.code, flow: leadFlow.flow,
+    warn: rise >= 5
+      ? `当日 ${leadFlow.change || '涨幅较大'}，已大幅上涨；减仓榜前列同步净流出，不追高、等回调`
+      : '资金主线，等回踩确认后再跟进'
+  } : null
+
+  const avoid = []
+  reduce.slice(0, 2).forEach(r => avoid.push({
+    name: r.name, code: r.code,
+    why: `主力净流出 ${num(Math.abs(Number(r.flow)), 2)} 亿${r.change ? ' · ' + r.change : ''}`
+  }))
+  rich.slice(0, 2).forEach(s => avoid.push({
+    name: s.name, code: s.code,
+    why: `PB 分位 ${Math.round(Number(s.pbPct))}% · ${s.signal || '估值偏贵'}`
+  }))
+
+  const bits = []
+  if (cheap.length) bits.push(`${stocks.length} 只跟踪标的中 ${cheap.length} 只 PB 分位低于 30%（${cheap.slice(0, 3).map(s => s.name).join('、')}），按各自买入锚点分批布局`)
+  if (posFunds.length) bits.push(`板块上优先「${posFunds.map(f => f.name).join('、')}」（${posFunds.map(f => f.action).join('、')}）`)
+  if (leadFlow) bits.push(rise >= 5
+    ? `${leadFlow.cat || '主线板块'}当日 ${leadFlow.change || '涨幅较大'}、减仓榜前列同步净流出，不宜长阳追高`
+    : `资金主线落在 ${leadFlow.cat || '主线板块'}，回踩确认后再跟进`)
+  const lead = bits.length
+    ? `${when}以「${cheap.length ? '低估值持仓分批加仓' : '分批加仓板块'}」为主：${bits.join('；')}。`
+    : `${when}暂无明确加仓信号，以持有观察为主。`
+
+  return { dateLabel, empty: false, lead, picks, main, avoid, caveat: ADV_CAVEAT }
+})
 </script>
 
 <template>
@@ -148,7 +220,7 @@ function chgCls(v) { const n = parseFloat(String(v).replace('%', '')); return n 
   <div class="page-head">
     <div class="kicker">DAILY · 决策日报</div>
     <h2>AI 决策日报</h2>
-    <div class="desc">股票行情与加减仓 → 基金加减仓 → 今日新闻 · 共 {{ issues.length }} 期</div>
+    <div class="desc">股票行情与加减仓 → 基金加减仓 → 今日新闻 → 明日建议 · 共 {{ issues.length }} 期</div>
   </div>
 
   <!-- 期数 + 上/下期 -->
@@ -318,6 +390,39 @@ function chgCls(v) { const n = parseFloat(String(v).replace('%', '')); return n 
       </div>
       <p v-if="current.note" class="muted small">{{ current.note }}</p>
     </div>
+
+    <!-- ④ 明日建议 -->
+    <div class="block adv-block">
+      <div class="bhead">
+        <span class="bno">04</span><h4>明日建议 · 买什么</h4>
+        <span v-if="advice.dateLabel" class="adv-date">{{ advice.dateLabel }}</span>
+      </div>
+      <div v-if="advice.empty" class="empty">该期未留存行情与资金快照，暂无明日建议。</div>
+      <template v-else>
+        <p class="adv-lead">{{ advice.lead }}</p>
+        <div v-if="advice.picks.length" class="adv-picks">
+          <div v-for="(p, i) in advice.picks" :key="p.kind + p.code + i" class="adv-pick">
+            <span class="adv-tag">{{ p.tag }}</span>
+            <div class="adv-pick-main">
+              <div class="adv-name">{{ p.name }}<small v-if="p.code">{{ p.code }}</small></div>
+              <div class="adv-why">{{ p.why }}</div>
+              <div v-if="p.extra" class="adv-extra">{{ p.extra }}</div>
+            </div>
+          </div>
+        </div>
+        <div v-if="advice.main" class="adv-main">
+          <span class="adv-main-label">资金主线 · 观察</span>
+          <b>{{ advice.main.name }}</b><small>{{ advice.main.code }}</small>
+          <span class="adv-flow" :class="flowCls(advice.main.flow)">净流入 {{ num(advice.main.flow, 2) }} 亿</span>
+          <span class="adv-warn">{{ advice.main.warn }}</span>
+        </div>
+        <div v-if="advice.avoid.length" class="adv-avoid">
+          <span class="adv-avoid-label">暂避</span>
+          <span v-for="(a, i) in advice.avoid" :key="a.code + i" class="adv-chip">{{ a.name }}<small> · {{ a.why }}</small></span>
+        </div>
+        <p class="adv-caveat">{{ advice.caveat }}</p>
+      </template>
+    </div>
   </div>
 
   <div class="foot-links">
@@ -419,6 +524,28 @@ table.mkt.merged td .act{margin-left:0}
 .briefs{margin:0;padding-left:18px;font-size:11.5px;color:var(--muted);line-height:1.9}
 .briefs a:hover{color:var(--accent)}
 .foot-links{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
-@media(max-width:1000px){.archive-grid{grid-template-columns:minmax(0,1fr)}.fund-grid,.hl-list,.rank-row{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:820px){.report{padding:16px}.issue-bar{flex-direction:column;align-items:flex-start}}
+.adv-block{border-top:2px solid var(--accent);margin-top:24px;padding-top:18px}
+.adv-date{margin-left:auto;font-size:11px;color:var(--muted);font-weight:600}
+.adv-lead{background:var(--accent-soft);border-left:3px solid var(--accent);padding:12px 15px;border-radius:var(--radius-control);font-size:13px;line-height:1.9;color:var(--ink-2);margin:12px 0}
+.adv-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;grid-auto-rows:1fr}
+.adv-pick{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--bg-sunk);border:1px solid var(--line-soft);border-radius:var(--radius-control);min-width:0}
+.adv-tag{flex:0 0 auto;font-size:10px;font-weight:700;color:var(--on-solid);background:var(--up);padding:2px 8px;border-radius:999px;white-space:nowrap;margin-top:1px}
+.adv-pick-main{min-width:0}
+.adv-name{font-size:12.5px;font-weight:700;color:var(--ink)}
+.adv-name small{font-size:10px;color:var(--muted);font-weight:400;margin-left:6px;font-variant-numeric:tabular-nums}
+.adv-why{font-size:11px;color:var(--ink-2);line-height:1.6;margin-top:3px}
+.adv-extra{font-size:10.5px;color:var(--accent);line-height:1.6;margin-top:3px;font-variant-numeric:tabular-nums}
+.adv-main{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:10px;padding:9px 12px;border:1px dashed var(--line-strong);border-radius:var(--radius-control);font-size:11.5px}
+.adv-main-label{font-size:10px;font-weight:700;color:var(--accent);letter-spacing:.05em}
+.adv-main b{font-size:12px;color:var(--ink)}
+.adv-main small{color:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
+.adv-flow{font-variant-numeric:tabular-nums;font-size:11px}
+.adv-warn{margin-left:auto;color:var(--muted);font-size:10.5px;line-height:1.5}
+.adv-avoid{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:11px}
+.adv-avoid-label{font-size:10px;font-weight:700;color:var(--down);letter-spacing:.05em}
+.adv-chip{background:var(--bg-sunk);border:1px solid var(--line-soft);border-radius:999px;padding:3px 10px;color:var(--ink-2)}
+.adv-chip small{color:var(--muted);font-size:10px}
+.adv-caveat{font-size:10.5px;color:var(--muted);line-height:1.7;margin:12px 0 0}
+@media(max-width:1000px){.archive-grid{grid-template-columns:minmax(0,1fr)}.fund-grid,.hl-list,.rank-row,.adv-picks{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.report{padding:16px}.issue-bar{flex-direction:column;align-items:flex-start}.adv-warn{margin-left:0;flex-basis:100%}}
 </style>
