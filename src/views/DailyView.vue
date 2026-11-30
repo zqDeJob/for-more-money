@@ -145,7 +145,7 @@ function chgCls(v) { const n = parseFloat(String(v).replace('%', '')); return n 
 // ===== 明日建议：只用当期快照推导 =====
 const ADV_CAVEAT = '以上为基于当期行情、估值分位与资金流的规则化推演，不构成投资建议；分批执行、留足现金，并结合自身仓位与风险承受能力复核。'
 
-function avoidText(list) { return (list || []).map(a => `${a.name}（${a.why}）`).join(' · ') }
+function joinItems(list) { return (list || []).map(a => `${a.name}（${a.why}）`).join(' · ') }
 
 function nextSessionDay(dateStr) {
   const d = new Date(String(dateStr || '').slice(0, 10) + 'T00:00:00')
@@ -194,15 +194,20 @@ const advice = computed(() => {
       : '资金主线，等回踩确认后再跟进'
   } : null
 
+  const stockCuts = []
+  rich.slice(0, 2).forEach(s => stockCuts.push({
+    name: s.name, code: s.code,
+    why: `PB 分位 ${Math.round(Number(s.pbPct))}% · 逢高减仓 · ${s.signal || '估值偏贵'}`
+  }))
+  const fundCuts = []
+  funds.filter(f => f.tone === 'neg').slice(0, 3).forEach(f => fundCuts.push({
+    name: f.name,
+    why: `${f.action || '减仓'}${f.title ? ' · ' + String(f.title).split(/[；;]/)[0] : ''}`
+  }))
   const avoidFunds = []
   reduce.slice(0, 2).forEach(r => avoidFunds.push({
     name: r.name, code: r.code,
     why: `主力净流出 ${num(Math.abs(Number(r.flow)), 2)} 亿${r.change ? ' · ' + r.change : ''}`
-  }))
-  const avoidStocks = []
-  rich.slice(0, 2).forEach(s => avoidStocks.push({
-    name: s.name, code: s.code,
-    why: `PB 分位 ${Math.round(Number(s.pbPct))}% · ${s.signal || '估值偏贵'}`
   }))
 
   const stockBit = cheap.length
@@ -214,9 +219,12 @@ const advice = computed(() => {
     ? `资金主线为${leadFlow.cat || '主线板块'}，当日 ${leadFlow.change || '涨幅较大'}、减仓榜前列同步净流出，不宜长阳追高`
     : `资金主线落在${leadFlow.cat || '主线板块'}，回踩确认后再跟进`)
   const fundBit = fundBits.length ? `基金端：${fundBits.join('；')}` : '基金端：暂无明确加仓方向'
-  const lead = `${when}以「${cheap.length ? '低估值持仓分批加仓' : '分批加仓板块'}」为主。${stockBit}。${fundBit}。`
+  const focus = cheap.length
+    ? '加仓以低估值持仓为主、减仓以高估值持仓与负向板块为辅'
+    : '加仓以正向板块为主、减仓以负向板块与高估值持仓为辅'
+  const lead = `${when}${focus}。${stockBit}。${fundBit}。`
 
-  return { dateLabel, empty: false, lead, stockPicks, fundPicks, main, avoidFunds, avoidStocks, caveat: ADV_CAVEAT }
+  return { dateLabel, empty: false, lead, stockPicks, fundPicks, stockCuts, fundCuts, main, avoidFunds, caveat: ADV_CAVEAT }
 })
 </script>
 
@@ -296,7 +304,7 @@ const advice = computed(() => {
       <template v-else>
         <p class="adv-lead">{{ advice.lead }}</p>
 
-        <div v-if="advice.stockPicks.length || advice.avoidStocks.length" class="adv-group">
+        <div v-if="advice.stockPicks.length || advice.stockCuts.length" class="adv-group">
           <div class="adv-group-head">
             <span class="adv-kind stock">股票</span>
             <span class="adv-group-meta">按 PB 历史分位与买入锚点{{ advice.stockPicks.length ? ' · ' + advice.stockPicks.length + ' 只' : '' }}</span>
@@ -311,13 +319,13 @@ const advice = computed(() => {
               </div>
             </div>
           </div>
-          <div v-if="advice.avoidStocks.length" class="adv-sub">
-            <span class="adv-sub-label warn">暂避</span>
-            <span>{{ avoidText(advice.avoidStocks) }}</span>
+          <div v-if="advice.stockCuts.length" class="adv-sub">
+            <span class="adv-act">减仓</span>
+            <span>{{ joinItems(advice.stockCuts) }}</span>
           </div>
         </div>
 
-        <div v-if="advice.fundPicks.length || advice.main || advice.avoidFunds.length" class="adv-group">
+        <div v-if="advice.fundPicks.length || advice.fundCuts.length || advice.main || advice.avoidFunds.length" class="adv-group">
           <div class="adv-group-head">
             <span class="adv-kind fund">基金</span>
             <span class="adv-group-meta">按板块资金与估值{{ advice.fundPicks.length ? ' · ' + advice.fundPicks.length + ' 个方向' : '' }}</span>
@@ -332,13 +340,17 @@ const advice = computed(() => {
               </div>
             </div>
           </div>
+          <div v-if="advice.fundCuts.length" class="adv-sub">
+            <span class="adv-act">减仓</span>
+            <span>{{ joinItems(advice.fundCuts) }}</span>
+          </div>
           <div v-if="advice.main" class="adv-sub">
             <span class="adv-sub-label">主线观察</span>
             <span>{{ advice.main.name }} {{ advice.main.code }} · 净流入 {{ num(advice.main.flow, 2) }} 亿 · {{ advice.main.warn }}</span>
           </div>
           <div v-if="advice.avoidFunds.length" class="adv-sub">
             <span class="adv-sub-label warn">暂避</span>
-            <span>{{ avoidText(advice.avoidFunds) }}</span>
+            <span>{{ joinItems(advice.avoidFunds) }}</span>
           </div>
         </div>
 
@@ -577,6 +589,7 @@ table.mkt.merged td .act{margin-left:0}
 .adv-sub{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line-soft);font-size:11px;line-height:1.7;color:var(--ink-2)}
 .adv-sub-label{flex:0 0 auto;font-size:10px;font-weight:700;letter-spacing:.05em;color:var(--muted)}
 .adv-sub-label.warn{color:var(--down)}
+.adv-act{flex:0 0 auto;display:inline-flex;align-items:center;font-size:10px;font-weight:700;letter-spacing:.05em;padding:2px 9px;border-radius:999px;color:var(--on-solid);background:var(--down);white-space:nowrap}
 .adv-caveat{font-size:10.5px;color:var(--muted);line-height:1.7;margin:12px 0 0}
 @media(max-width:1000px){.archive-grid{grid-template-columns:minmax(0,1fr)}.fund-grid,.hl-list,.rank-row{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){.report{padding:16px}.issue-bar{flex-direction:column;align-items:flex-start}}
