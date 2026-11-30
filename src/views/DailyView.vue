@@ -196,13 +196,15 @@ const advice = computed(() => {
 
   const stockCuts = []
   rich.slice(0, 2).forEach(s => stockCuts.push({
-    name: s.name, code: s.code,
-    why: `PB 分位 ${Math.round(Number(s.pbPct))}% · 逢高减仓 · ${s.signal || '估值偏贵'}`
+    name: s.name, code: s.code, tag: '逢高减仓', cut: true,
+    why: `PB 分位 ${Math.round(Number(s.pbPct))}% · ${s.signal || '估值偏贵'}`,
+    extra: '持有者可减、未持有者不追'
   }))
   const fundCuts = []
   funds.filter(f => f.tone === 'neg').slice(0, 3).forEach(f => fundCuts.push({
-    name: f.name,
-    why: `${f.action || '减仓'}${f.title ? ' · ' + String(f.title).split(/[；;]/)[0] : ''}`
+    name: f.name, code: '', tag: f.action || '减仓', cut: true,
+    why: String(f.title || '').split(/[；;]/)[0] || '板块资金偏弱',
+    extra: f.trigger ? '触发：' + String(f.trigger).split(/[；;]/)[0] : ''
   }))
   const avoidFunds = []
   reduce.slice(0, 2).forEach(r => avoidFunds.push({
@@ -309,19 +311,15 @@ const advice = computed(() => {
             <span class="adv-kind stock">股票</span>
             <span class="adv-group-meta">按 PB 历史分位与买入锚点{{ advice.stockPicks.length ? ' · ' + advice.stockPicks.length + ' 只' : '' }}</span>
           </div>
-          <div v-if="advice.stockPicks.length" class="adv-picks">
-            <div v-for="p in advice.stockPicks" :key="p.code" class="adv-pick">
-              <span class="adv-tag">{{ p.tag }}</span>
+          <div class="adv-picks">
+            <div v-for="p in advice.stockPicks.concat(advice.stockCuts)" :key="p.code || p.name" class="adv-pick">
+              <span class="adv-tag" :class="{ cut: p.cut }">{{ p.tag }}</span>
               <div class="adv-pick-main">
                 <div class="adv-name">{{ p.name }}<small v-if="p.code">{{ p.code }}</small></div>
                 <div class="adv-why">{{ p.why }}</div>
                 <div v-if="p.extra" class="adv-extra">{{ p.extra }}</div>
               </div>
             </div>
-          </div>
-          <div v-if="advice.stockCuts.length" class="adv-sub">
-            <span class="adv-act">减仓</span>
-            <span>{{ joinItems(advice.stockCuts) }}</span>
           </div>
         </div>
 
@@ -330,19 +328,15 @@ const advice = computed(() => {
             <span class="adv-kind fund">基金</span>
             <span class="adv-group-meta">按板块资金与估值{{ advice.fundPicks.length ? ' · ' + advice.fundPicks.length + ' 个方向' : '' }}</span>
           </div>
-          <div v-if="advice.fundPicks.length" class="adv-picks">
-            <div v-for="p in advice.fundPicks" :key="p.name" class="adv-pick">
-              <span class="adv-tag">{{ p.tag }}</span>
+          <div class="adv-picks">
+            <div v-for="p in advice.fundPicks.concat(advice.fundCuts)" :key="p.name" class="adv-pick">
+              <span class="adv-tag" :class="{ cut: p.cut }">{{ p.tag }}</span>
               <div class="adv-pick-main">
                 <div class="adv-name">{{ p.name }}</div>
                 <div class="adv-why">{{ p.why }}</div>
                 <div v-if="p.extra" class="adv-extra">{{ p.extra }}</div>
               </div>
             </div>
-          </div>
-          <div v-if="advice.fundCuts.length" class="adv-sub">
-            <span class="adv-act">减仓</span>
-            <span>{{ joinItems(advice.fundCuts) }}</span>
           </div>
           <div v-if="advice.main" class="adv-sub">
             <span class="adv-sub-label">主线观察</span>
@@ -578,19 +572,19 @@ table.mkt.merged td .act{margin-left:0}
 .adv-kind.stock{color:var(--accent);background:var(--accent-soft)}
 .adv-kind.fund{color:var(--orange);border:1px solid var(--orange)}
 .adv-group-meta{font-size:10.5px;color:var(--muted)}
-.adv-picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px;grid-auto-rows:1fr}
+.adv-picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;grid-auto-rows:1fr}
 .adv-pick{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--bg-sunk);border:1px solid var(--line-soft);border-radius:var(--radius-control);min-width:0}
 .adv-tag{flex:0 0 auto;font-size:10px;font-weight:700;color:var(--on-solid);background:var(--up);padding:2px 8px;border-radius:999px;white-space:nowrap;margin-top:1px}
+.adv-tag.cut{background:var(--down)}
 .adv-pick-main{min-width:0}
 .adv-name{font-size:12.5px;font-weight:700;color:var(--ink)}
 .adv-name small{font-size:10px;color:var(--muted);font-weight:400;margin-left:6px;font-variant-numeric:tabular-nums}
 .adv-why{font-size:11px;color:var(--ink-2);line-height:1.6;margin-top:3px}
 .adv-extra{font-size:10.5px;color:var(--accent);line-height:1.6;margin-top:3px;font-variant-numeric:tabular-nums}
-.adv-sub{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-top:9px;padding-top:9px;border-top:1px dashed var(--line-soft);font-size:11px;line-height:1.7;color:var(--ink-2)}
+.adv-sub{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-top:10px;font-size:11px;line-height:1.7;color:var(--ink-2)}
 .adv-sub-label{flex:0 0 auto;font-size:10px;font-weight:700;letter-spacing:.05em;color:var(--muted)}
 .adv-sub-label.warn{color:var(--down)}
-.adv-act{flex:0 0 auto;display:inline-flex;align-items:center;font-size:10px;font-weight:700;letter-spacing:.05em;padding:2px 9px;border-radius:999px;color:var(--on-solid);background:var(--down);white-space:nowrap}
 .adv-caveat{font-size:10.5px;color:var(--muted);line-height:1.7;margin:12px 0 0}
-@media(max-width:1000px){.archive-grid{grid-template-columns:minmax(0,1fr)}.fund-grid,.hl-list,.rank-row{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:820px){.report{padding:16px}.issue-bar{flex-direction:column;align-items:flex-start}}
+@media(max-width:1000px){.archive-grid{grid-template-columns:minmax(0,1fr)}.fund-grid,.hl-list,.rank-row{grid-template-columns:minmax(0,1fr)}.adv-picks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.report{padding:16px}.issue-bar{flex-direction:column;align-items:flex-start}.adv-picks{grid-template-columns:minmax(0,1fr)}}
 </style>
