@@ -173,14 +173,15 @@ const advice = computed(() => {
   const leadFlow = add[0] || null
   const rise = leadFlow ? Math.abs(parseFloat(String(leadFlow.change || '').replace('%', '')) || 0) : 0
 
-  const picks = []
-  cheap.slice(0, 3).forEach(s => picks.push({
-    kind: 'stock', name: s.name, code: s.code, tag: '分批加仓',
+  const stockPicks = []
+  cheap.slice(0, 3).forEach(s => stockPicks.push({
+    name: s.name, code: s.code, tag: '分批加仓',
     why: `PB 分位 ${Math.round(Number(s.pbPct))}% · ${s.signal || '估值低位'}`,
     extra: s.anchor ? `买入锚点 ${s.anchor}` : ''
   }))
-  posFunds.slice(0, 2).forEach(f => picks.push({
-    kind: 'fund', name: f.name, code: '', tag: f.action || '分批加仓',
+  const fundPicks = []
+  posFunds.slice(0, 2).forEach(f => fundPicks.push({
+    name: f.name, code: '', tag: f.action || '分批加仓',
     why: f.title || '', extra: f.trigger ? '触发：' + String(f.trigger).split(/[；;]/)[0] : ''
   }))
 
@@ -191,27 +192,29 @@ const advice = computed(() => {
       : '资金主线，等回踩确认后再跟进'
   } : null
 
-  const avoid = []
-  reduce.slice(0, 2).forEach(r => avoid.push({
+  const avoidFunds = []
+  reduce.slice(0, 2).forEach(r => avoidFunds.push({
     name: r.name, code: r.code,
     why: `主力净流出 ${num(Math.abs(Number(r.flow)), 2)} 亿${r.change ? ' · ' + r.change : ''}`
   }))
-  rich.slice(0, 2).forEach(s => avoid.push({
+  const avoidStocks = []
+  rich.slice(0, 2).forEach(s => avoidStocks.push({
     name: s.name, code: s.code,
     why: `PB 分位 ${Math.round(Number(s.pbPct))}% · ${s.signal || '估值偏贵'}`
   }))
 
-  const bits = []
-  if (cheap.length) bits.push(`${stocks.length} 只跟踪标的中 ${cheap.length} 只 PB 分位低于 30%（${cheap.slice(0, 3).map(s => s.name).join('、')}），按各自买入锚点分批布局`)
-  if (posFunds.length) bits.push(`板块上优先「${posFunds.map(f => f.name).join('、')}」（${posFunds.map(f => f.action).join('、')}）`)
-  if (leadFlow) bits.push(rise >= 5
-    ? `${leadFlow.cat || '主线板块'}当日 ${leadFlow.change || '涨幅较大'}、减仓榜前列同步净流出，不宜长阳追高`
-    : `资金主线落在 ${leadFlow.cat || '主线板块'}，回踩确认后再跟进`)
-  const lead = bits.length
-    ? `${when}以「${cheap.length ? '低估值持仓分批加仓' : '分批加仓板块'}」为主：${bits.join('；')}。`
-    : `${when}暂无明确加仓信号，以持有观察为主。`
+  const stockBit = cheap.length
+    ? `股票端：${stocks.length} 只跟踪标的中 ${cheap.length} 只 PB 分位低于 30%（${cheap.slice(0, 3).map(s => s.name).join('、')}），按各自买入锚点分批布局`
+    : '股票端：暂无低估标的，以持有观察为主'
+  const fundBits = []
+  if (posFunds.length) fundBits.push(`优先「${posFunds.map(f => f.name).join('、')}」（${posFunds.map(f => f.action).join('、')}）`)
+  if (leadFlow) fundBits.push(rise >= 5
+    ? `资金主线为${leadFlow.cat || '主线板块'}，当日 ${leadFlow.change || '涨幅较大'}、减仓榜前列同步净流出，不宜长阳追高`
+    : `资金主线落在${leadFlow.cat || '主线板块'}，回踩确认后再跟进`)
+  const fundBit = fundBits.length ? `基金端：${fundBits.join('；')}` : '基金端：暂无明确加仓方向'
+  const lead = `${when}以「${cheap.length ? '低估值持仓分批加仓' : '分批加仓板块'}」为主。${stockBit}。${fundBit}。`
 
-  return { dateLabel, empty: false, lead, picks, main, avoid, caveat: ADV_CAVEAT }
+  return { dateLabel, empty: false, lead, stockPicks, fundPicks, main, avoidFunds, avoidStocks, caveat: ADV_CAVEAT }
 })
 </script>
 
@@ -290,25 +293,56 @@ const advice = computed(() => {
       <div v-if="advice.empty" class="empty">该期未留存行情与资金快照，暂无明日建议。</div>
       <template v-else>
         <p class="adv-lead">{{ advice.lead }}</p>
-        <div v-if="advice.picks.length" class="adv-picks">
-          <div v-for="(p, i) in advice.picks" :key="p.kind + p.code + i" class="adv-pick">
-            <span class="adv-tag">{{ p.tag }}</span>
-            <div class="adv-pick-main">
-              <div class="adv-name">{{ p.name }}<small v-if="p.code">{{ p.code }}</small></div>
-              <div class="adv-why">{{ p.why }}</div>
-              <div v-if="p.extra" class="adv-extra">{{ p.extra }}</div>
+
+        <div v-if="advice.stockPicks.length" class="adv-group">
+          <div class="adv-group-head">
+            <span class="adv-kind stock">股票</span>
+            <span class="adv-group-meta">按 PB 历史分位与买入锚点 · {{ advice.stockPicks.length }} 只</span>
+          </div>
+          <div class="adv-picks">
+            <div v-for="p in advice.stockPicks" :key="p.code" class="adv-pick">
+              <span class="adv-tag">{{ p.tag }}</span>
+              <div class="adv-pick-main">
+                <div class="adv-name">{{ p.name }}<small v-if="p.code">{{ p.code }}</small></div>
+                <div class="adv-why">{{ p.why }}</div>
+                <div v-if="p.extra" class="adv-extra">{{ p.extra }}</div>
+              </div>
             </div>
           </div>
         </div>
+
+        <div v-if="advice.fundPicks.length" class="adv-group">
+          <div class="adv-group-head">
+            <span class="adv-kind fund">基金</span>
+            <span class="adv-group-meta">按板块资金与估值 · {{ advice.fundPicks.length }} 个方向</span>
+          </div>
+          <div class="adv-picks">
+            <div v-for="p in advice.fundPicks" :key="p.name" class="adv-pick">
+              <span class="adv-tag">{{ p.tag }}</span>
+              <div class="adv-pick-main">
+                <div class="adv-name">{{ p.name }}</div>
+                <div class="adv-why">{{ p.why }}</div>
+                <div v-if="p.extra" class="adv-extra">{{ p.extra }}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
         <div v-if="advice.main" class="adv-main">
+          <span class="adv-kind fund">基金</span>
           <span class="adv-main-label">资金主线 · 观察</span>
           <b>{{ advice.main.name }}</b><small>{{ advice.main.code }}</small>
           <span class="adv-flow" :class="flowCls(advice.main.flow)">净流入 {{ num(advice.main.flow, 2) }} 亿</span>
           <span class="adv-warn">{{ advice.main.warn }}</span>
         </div>
-        <div v-if="advice.avoid.length" class="adv-avoid">
-          <span class="adv-avoid-label">暂避</span>
-          <span v-for="(a, i) in advice.avoid" :key="a.code + i" class="adv-chip">{{ a.name }}<small> · {{ a.why }}</small></span>
+
+        <div v-if="advice.avoidFunds.length" class="adv-avoid">
+          <span class="adv-kind fund">基金</span><span class="adv-avoid-label">暂避</span>
+          <span v-for="(a, i) in advice.avoidFunds" :key="a.code + i" class="adv-chip">{{ a.name }}<small> · {{ a.why }}</small></span>
+        </div>
+        <div v-if="advice.avoidStocks.length" class="adv-avoid">
+          <span class="adv-kind stock">股票</span><span class="adv-avoid-label">暂避</span>
+          <span v-for="(a, i) in advice.avoidStocks" :key="a.code + i" class="adv-chip">{{ a.name }}<small> · {{ a.why }}</small></span>
         </div>
         <p class="adv-caveat">{{ advice.caveat }}</p>
       </template>
@@ -527,7 +561,14 @@ table.mkt.merged td .act{margin-left:0}
 .adv-block{border-top:0;margin-top:0;padding-top:2px}
 .adv-date{margin-left:auto;font-size:11px;color:var(--muted);font-weight:600}
 .adv-lead{background:var(--accent-soft);border-left:3px solid var(--accent);padding:12px 15px;border-radius:var(--radius-control);font-size:13px;line-height:1.9;color:var(--ink-2);margin:12px 0}
-.adv-picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;grid-auto-rows:1fr}
+.adv-group{margin-top:0}
+.adv-group + .adv-group{margin-top:14px}
+.adv-group-head{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.adv-kind{display:inline-flex;align-items:center;font-size:10px;font-weight:700;letter-spacing:.04em;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.adv-kind.stock{color:var(--accent);background:var(--accent-soft)}
+.adv-kind.fund{color:var(--orange);border:1px solid var(--orange)}
+.adv-group-meta{font-size:10.5px;color:var(--muted)}
+.adv-picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:9px;grid-auto-rows:1fr}
 .adv-pick{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--bg-sunk);border:1px solid var(--line-soft);border-radius:var(--radius-control);min-width:0}
 .adv-tag{flex:0 0 auto;font-size:10px;font-weight:700;color:var(--on-solid);background:var(--up);padding:2px 8px;border-radius:999px;white-space:nowrap;margin-top:1px}
 .adv-pick-main{min-width:0}
@@ -546,6 +587,6 @@ table.mkt.merged td .act{margin-left:0}
 .adv-chip{background:var(--bg-sunk);border:1px solid var(--line-soft);border-radius:999px;padding:3px 10px;color:var(--ink-2)}
 .adv-chip small{color:var(--muted);font-size:10px}
 .adv-caveat{font-size:10.5px;color:var(--muted);line-height:1.7;margin:12px 0 0}
-@media(max-width:1000px){.archive-grid{grid-template-columns:minmax(0,1fr)}.fund-grid,.hl-list,.rank-row,.adv-picks{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1000px){.archive-grid{grid-template-columns:minmax(0,1fr)}.fund-grid,.hl-list,.rank-row{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){.report{padding:16px}.issue-bar{flex-direction:column;align-items:flex-start}.adv-warn{margin-left:0;flex-basis:100%}}
 </style>
